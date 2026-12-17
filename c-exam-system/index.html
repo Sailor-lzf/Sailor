@@ -3102,6 +3102,497 @@ button {
   .doc-import-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
 
+/* =========================================================
+   增强功能 1：代码逐行 + 字符级 Diff 差异高亮
+   ========================================================= */
+.diff-wrap {
+  margin-top: 12px;
+}
+
+.diff-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.diff-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+
+.diff-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: var(--font-code);
+}
+
+.diff-stat-pill.eq { background: var(--ok-soft); color: var(--ok); }
+.diff-stat-pill.del { background: var(--err-soft); color: var(--err); }
+.diff-stat-pill.add { background: var(--brand-soft); color: var(--brand); }
+
+.diff-box {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.diff-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--code-header);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.diff-scroll {
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 12.8px;
+  line-height: 1.62;
+  padding: 6px 0;
+}
+
+.diff-line {
+  display: flex;
+  align-items: stretch;
+  min-width: max-content;
+  width: 100%;
+  padding-right: 12px;
+}
+
+.diff-line.del {
+  background: rgba(220, 38, 38, 0.11);
+}
+
+.diff-line.add {
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.diff-line.empty {
+  background: rgba(148, 163, 184, 0.09);
+  user-select: none;
+}
+
+[data-theme="dark"] .diff-line.del {
+  background: rgba(248, 113, 113, 0.16);
+}
+
+[data-theme="dark"] .diff-line.add {
+  background: rgba(74, 222, 128, 0.14);
+}
+
+[data-theme="dark"] .diff-line.empty {
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.diff-ln {
+  flex: 0 0 36px;
+  text-align: right;
+  padding: 0 7px 0 4px;
+  color: var(--code-gutter);
+  user-select: none;
+  border-right: 1px solid var(--border);
+  font-size: 11.5px;
+}
+
+.diff-sign {
+  flex: 0 0 18px;
+  text-align: center;
+  font-weight: 700;
+  user-select: none;
+}
+
+.diff-line.del .diff-sign { color: var(--err); }
+.diff-line.add .diff-sign { color: var(--ok); }
+.diff-line.eq .diff-sign,
+.diff-line.empty .diff-sign { color: transparent; }
+
+.diff-code {
+  flex: 1;
+  white-space: pre;
+  color: var(--text-primary);
+  font-variant-ligatures: none;
+}
+
+.diff-ch-del {
+  background: rgba(220, 38, 38, 0.28);
+  color: inherit;
+  border-radius: 2px;
+  box-shadow: inset 0 -1px 0 rgba(220, 38, 38, 0.55);
+}
+
+.diff-ch-add {
+  background: rgba(22, 163, 74, 0.28);
+  color: inherit;
+  border-radius: 2px;
+  box-shadow: inset 0 -1px 0 rgba(22, 163, 74, 0.55);
+}
+
+[data-theme="dark"] .diff-ch-del {
+  background: rgba(248, 113, 113, 0.36);
+}
+
+[data-theme="dark"] .diff-ch-add {
+  background: rgba(74, 222, 128, 0.34);
+}
+
+/* =========================================================
+   增强功能 2：C 语言考前速查侧滑抽屉
+   ========================================================= */
+.topbar-cs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease;
+}
+
+.topbar-cs-btn:hover,
+.topbar-cs-btn.active {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.cheatsheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.44);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.18s ease;
+}
+
+.cheatsheet-drawer {
+  width: min(560px, 95vw);
+  height: 100%;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  animation: slideInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(36px); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cs-title {
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cs-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  flex-wrap: wrap;
+}
+
+.cs-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cs-tip-banner {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.cs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.cs-table th,
+.cs-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.cs-table th {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cs-table tr.cs-hot {
+  background: var(--warn-soft);
+}
+
+.cs-table code {
+  font-family: var(--font-code);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-chip);
+  color: var(--text-primary);
+}
+
+.cs-pitfall-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-pitfall {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.cs-pitfall-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.cs-pitfall-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* =========================================================
+   增强功能 3：成绩单分享图预览 & 专用 A4 打印排版
+   ========================================================= */
+.share-card-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.share-card-preview {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  max-height: 62vh;
+  overflow: auto;
+}
+
+.share-card-preview canvas {
+  max-width: 100%;
+  height: auto !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.print-sheet-root {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .topbar-cs-btn span.cs-btn-txt {
+    display: none;
+  }
+  .topbar-cs-btn {
+    padding: 0 9px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 15mm 14mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 10pt !important;
+  }
+  #topbar,
+  #main-app,
+  #modal-root,
+  #toast-stack,
+  #cheatsheet-root {
+    display: none !important;
+  }
+  #print-sheet-root {
+    display: block !important;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #0f172a;
+    line-height: 1.55;
+  }
+  .ps-header {
+    border-bottom: 2px solid #1e3a8a;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .ps-title {
+    font-size: 16pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .ps-meta {
+    font-size: 9pt;
+    color: #475569;
+  }
+  .ps-section-title {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border-left: 3.5px solid #2563eb;
+    padding: 4px 8px;
+    margin: 14px 0 8px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .ps-q {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #e2e8f0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ps-q-stem {
+    font-size: 9.8pt;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ps-q-tag {
+    display: inline-block;
+    font-size: 8pt;
+    font-weight: 600;
+    color: #475569;
+    margin-left: 6px;
+  }
+  .ps-opts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px 14px;
+    padding-left: 12px;
+    font-size: 9.3pt;
+  }
+  .ps-opts.long {
+    grid-template-columns: 1fr;
+  }
+  .ps-code {
+    font-family: "Consolas", "Courier New", "Microsoft YaHei", monospace;
+    font-size: 8.5pt;
+    line-height: 1.38;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #64748b;
+    padding: 6px 8px;
+    margin: 5px 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+    border-radius: 3px;
+  }
+  .ps-ans-page {
+    break-before: page;
+    page-break-before: always;
+  }
+  .ps-ans-item {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-size: 9.2pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ps-ans-head {
+    font-weight: 700;
+    color: #15803d;
+    margin-bottom: 3px;
+  }
+  .ps-fix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    margin: 5px 0;
+  }
+  .ps-fix-table th,
+  .ps-fix-table td {
+    border: 1px solid #cbd5e1;
+    padding: 3px 5px;
+    text-align: left;
+  }
+  .ps-fix-table th {
+    background: #f1f5f9;
+  }
+  .ps-fix-table code {
+    font-family: "Consolas", "Courier New", monospace;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -3109,6 +3600,8 @@ button {
   <main id="main-app" class="container"></main>
   <div id="modal-root"></div>
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <div id="cheatsheet-root"></div>
+  <div id="print-sheet-root" class="print-sheet-root" aria-hidden="true"></div>
 
   <script id="exam-bank-data-script">
 window.EXAM_BANK_BUILD_ID = "builtin-v1";
@@ -4606,7 +5099,7 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
       const body = docEl.querySelector("body");
       if (body) {
         body.classList.remove("in-exam");
-        ["topbar", "main-app", "modal-root", "toast-stack"].forEach(id => {
+        ["topbar", "main-app", "modal-root", "toast-stack", "cheatsheet-root", "print-sheet-root"].forEach(id => {
           const node = docEl.querySelector(`#${id}`);
           if (node) node.innerHTML = "";
         });
@@ -8748,6 +9241,10 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
     shouldAnimateScore: false,
     resultFilter: "all",     // 'all' | 'wrong' | 'subjective' | 'flagged' | 'fav'
     resultProgMode: {},      // itemId -> 'full' | 'core'
+    showCodeDiff: true,      // 主观题对照是否默认开启逐行/字符级 Diff 高亮
+    cheatsheetOpen: false,   // C 语言考前速查抽屉开关
+    cheatsheetTab: "ops",    // 'ops' | 'ascii' | 'pitfalls'
+    shareCardTheme: null,    // 成绩单分享图皮肤（null 则跟随当前主题）
     // 背题模式筛选状态
     memo: {
       paper: "unique",       // 'unique' | 'all' | 'custom' | 具体试卷编号
@@ -8956,6 +9453,750 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
   }
 
   /* =========================================================
+     增强模块：代码 Diff 对比、C 语言考前速查抽屉、A4 打印与成绩单分享图
+     ========================================================= */
+  function diffCharPair(leftStr, rightStr) {
+    const a = String(leftStr || "");
+    const b = String(rightStr || "");
+    if (a === b) return { leftHtml: escapeHtml(a), rightHtml: escapeHtml(b) };
+    let p = 0;
+    const minLen = Math.min(a.length, b.length);
+    while (p < minLen && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+    let s = 0;
+    while (s < minLen - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
+    const aMid = a.slice(p, a.length - s);
+    const bMid = b.slice(p, b.length - s);
+    const leftHtml =
+      escapeHtml(a.slice(0, p)) +
+      (aMid ? `<span class="diff-ch-del">${escapeHtml(aMid)}</span>` : "") +
+      escapeHtml(a.slice(a.length - s));
+    const rightHtml =
+      escapeHtml(b.slice(0, p)) +
+      (bMid ? `<span class="diff-ch-add">${escapeHtml(bMid)}</span>` : "") +
+      escapeHtml(b.slice(b.length - s));
+    return { leftHtml, rightHtml };
+  }
+
+  const FOUND_MARKER_LINE_RE = /^\s*\/\*+\s*FOUND\s*\*+\/\s*$/i;
+
+  function computeLineDiff(leftCode, rightCode) {
+    let aLines = String(leftCode || "").replace(/\r\n?/g, "\n").split("\n");
+    const bLines = String(rightCode || "").replace(/\r\n?/g, "\n").split("\n");
+    const rightHasFound = bLines.some(l => FOUND_MARKER_LINE_RE.test(l));
+    let ignoredFoundCount = 0;
+    if (!rightHasFound) {
+      const filtered = [];
+      for (const l of aLines) {
+        if (FOUND_MARKER_LINE_RE.test(l)) ignoredFoundCount++;
+        else filtered.push(l);
+      }
+      if (ignoredFoundCount > 0) aLines = filtered;
+    }
+    const m = aLines.length;
+    const n = bLines.length;
+    const ops = [];
+
+    if (m * n <= 160000) {
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          if (aLines[i] === bLines[j]) {
+            dp[i][j] = dp[i + 1][j + 1] + 1;
+          } else {
+            dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+          }
+        }
+      }
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (aLines[i] === bLines[j]) {
+          ops.push({ type: "eq", a: aLines[i], b: bLines[j], lnA: i + 1, lnB: j + 1 });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          ops.push({ type: "del", a: aLines[i], lnA: i + 1 });
+          i++;
+        } else {
+          ops.push({ type: "add", b: bLines[j], lnB: j + 1 });
+          j++;
+        }
+      }
+      while (i < m) { ops.push({ type: "del", a: aLines[i], lnA: i + 1 }); i++; }
+      while (j < n) { ops.push({ type: "add", b: bLines[j], lnB: j + 1 }); j++; }
+    } else {
+      const maxLen = Math.max(m, n);
+      for (let k = 0; k < maxLen; k++) {
+        if (k < m && k < n && aLines[k] === bLines[k]) {
+          ops.push({ type: "eq", a: aLines[k], b: bLines[k], lnA: k + 1, lnB: k + 1 });
+        } else {
+          if (k < m) ops.push({ type: "del", a: aLines[k], lnA: k + 1 });
+          if (k < n) ops.push({ type: "add", b: bLines[k], lnB: k + 1 });
+        }
+      }
+    }
+
+    const rows = [];
+    let eqCount = 0, delCount = 0, addCount = 0;
+    let idx = 0;
+    while (idx < ops.length) {
+      if (ops[idx].type === "eq") {
+        eqCount++;
+        const esc = escapeHtml(ops[idx].a);
+        rows.push({
+          left: { kind: "eq", ln: ops[idx].lnA, html: esc },
+          right: { kind: "eq", ln: ops[idx].lnB, html: esc }
+        });
+        idx++;
+        continue;
+      }
+      const dels = [];
+      const adds = [];
+      while (idx < ops.length && ops[idx].type !== "eq") {
+        if (ops[idx].type === "del") dels.push(ops[idx]);
+        else adds.push(ops[idx]);
+        idx++;
+      }
+      delCount += dels.length;
+      addCount += adds.length;
+      const pairLen = Math.max(dels.length, adds.length);
+      for (let k = 0; k < pairLen; k++) {
+        const d = dels[k];
+        const a = adds[k];
+        if (d && a) {
+          const ch = diffCharPair(d.a, a.b);
+          rows.push({
+            left: { kind: "del", ln: d.lnA, html: ch.leftHtml },
+            right: { kind: "add", ln: a.lnB, html: ch.rightHtml }
+          });
+        } else if (d) {
+          rows.push({
+            left: { kind: "del", ln: d.lnA, html: escapeHtml(d.a) },
+            right: { kind: "empty", ln: "", html: " " }
+          });
+        } else if (a) {
+          rows.push({
+            left: { kind: "empty", ln: "", html: " " },
+            right: { kind: "add", ln: a.lnB, html: escapeHtml(a.b) }
+          });
+        }
+      }
+    }
+    return { rows, eqCount, delCount, addCount, ignoredFoundCount, identical: delCount === 0 && addCount === 0 };
+  }
+
+  function renderDiffPaneHtml(title, rows, side, extraActions, rawCode) {
+    const linesHtml = rows.map(row => {
+      const cell = row[side];
+      const sign = cell.kind === "del" ? "-" : (cell.kind === "add" ? "+" : " ");
+      return `<div class="diff-line ${cell.kind}"><span class="diff-ln">${cell.ln}</span><span class="diff-sign">${sign}</span><span class="diff-code">${cell.html || " "}</span></div>`;
+    }).join("");
+    return `
+      <div class="diff-box" data-copy-raw="${escapeHtml(rawCode)}">
+        <div class="diff-box-head">
+          <span>${escapeHtml(title)}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${extraActions || ""}
+            <button type="button" class="btn btn-sm btn-ghost" data-action="copy-diff-code">复制</button>
+          </div>
+        </div>
+        <div class="diff-scroll">${linesHtml}</div>
+      </div>
+    `;
+  }
+
+  function renderCodeCompareBlock(userCode, refCode, opts) {
+    const o = opts || {};
+    const useDiff = Boolean(AppState.showCodeDiff);
+    const diff = computeLineDiff(userCode, refCode);
+    const diffBtn = `
+      <button type="button" class="btn btn-sm ${useDiff ? "btn-primary" : ""}" data-action="toggle-code-diff">
+        ${useDiff ? "🔍 差异高亮中（点此切语法高亮）" : "🎨 语法高亮中（点此看逐行 Diff）"}
+      </button>
+    `;
+    const ignoredNote = diff.ignoredFoundCount > 0
+      ? `<span style="font-size:11.5px;color:var(--text-muted);">（已自动忽略 ${diff.ignoredFoundCount} 行 FOUND 标记）</span>`
+      : "";
+    const summaryHtml = (diff.identical
+      ? `<span class="diff-stat-pill eq">✓ 与参考代码逐行完全一致（共 ${diff.eqCount} 行）</span>`
+      : `
+          <span class="diff-stat-pill eq">一致 ${diff.eqCount} 行</span>
+          ${diff.delCount ? `<span class="diff-stat-pill del">- ${diff.delCount} 行待改/多余</span>` : ""}
+          ${diff.addCount ? `<span class="diff-stat-pill add">+ ${diff.addCount} 行参考标准</span>` : ""}
+        `) + ignoredNote;
+
+    const gridHtml = useDiff
+      ? `
+        <div class="code-compare-grid">
+          <div>${renderDiffPaneHtml(o.leftTitle || "你的作答代码（红标差异）", diff.rows, "left", "", userCode)}</div>
+          <div>${renderDiffPaneHtml(o.rightTitle || "参考代码（绿标标准）", diff.rows, "right", o.rightExtra || "", refCode)}</div>
+        </div>
+      `
+      : `
+        <div class="code-compare-grid">
+          <div>${renderReadonlyCodeHtml(userCode, o.leftTitle || "你的作答代码")}</div>
+          <div>${renderReadonlyCodeHtml(refCode, o.rightTitle || "完整参考代码", o.rightExtra || "")}</div>
+        </div>
+      `;
+
+    return `
+      <div class="diff-wrap">
+        <div class="diff-toolbar">
+          <div class="diff-summary">${summaryHtml}</div>
+          <div>${diffBtn}</div>
+        </div>
+        ${gridHtml}
+      </div>
+    `;
+  }
+
+  const CHEATSHEET_OPS = [
+    { lv: "1", ops: "()  []  ->  .", desc: "圆括号、数组下标、结构体成员", dir: "左 → 右", hot: true },
+    { lv: "2", ops: "!  ~  ++  --  +  -  *  &  (类型)  sizeof", desc: "单目运算（逻辑非、按位取反、自增减、取址、强转）", dir: "右 → 左", hot: true },
+    { lv: "3", ops: "*  /  %", desc: "乘、除、取余（% 只能用于整数！）", dir: "左 → 右", hot: true },
+    { lv: "4", ops: "+  -", desc: "加、减（优先级高于移位与按位与！）", dir: "左 → 右", hot: true },
+    { lv: "5", ops: "<<  >>", desc: "按位左移、右移", dir: "左 → 右" },
+    { lv: "6", ops: "<  <=  >  >=", desc: "大小关系（高于 == 与 !=！）", dir: "左 → 右", hot: true },
+    { lv: "7", ops: "==  !=", desc: "相等、不等判别", dir: "左 → 右", hot: true },
+    { lv: "8", ops: "&", desc: "按位与（低于 + 与关系，如 7&3+12 = 7&15 = 7）", dir: "左 → 右", hot: true },
+    { lv: "9", ops: "^", desc: "按位异或", dir: "左 → 右" },
+    { lv: "10", ops: "|", desc: "按位或", dir: "左 → 右" },
+    { lv: "11", ops: "&&", desc: "逻辑与（短路求值：左侧为 0 右侧不执行）", dir: "左 → 右", hot: true },
+    { lv: "12", ops: "||", desc: "逻辑或（短路求值：左侧非 0 右侧不执行）", dir: "左 → 右", hot: true },
+    { lv: "13", ops: "? :", desc: "三目条件运算符", dir: "右 → 左" },
+    { lv: "14", ops: "=  +=  -=  *=  /=  %=", desc: "赋值及复合赋值（如 i*=j+8 等价 i=i*(j+8)）", dir: "右 → 左", hot: true },
+    { lv: "15", ops: ",", desc: "逗号运算符（全场优先级最低，值为最右表达式）", dir: "左 → 右", hot: true }
+  ];
+
+  const CHEATSHEET_ASCII = [
+    { ch: "'\\0'", dec: "0", hex: "0x00", note: "空字符 / 字符串结束标志（不等同于 '0'）" },
+    { ch: "'\\n'", dec: "10", hex: "0x0A", note: "换行符" },
+    { ch: "' '", dec: "32", hex: "0x20", note: "空格字符" },
+    { ch: "'0' ~ '9'", dec: "48 ~ 57", hex: "0x30 ~ 0x39", note: "数字字符转数值：c - '0'" },
+    { ch: "'A' ~ 'Z'", dec: "65 ~ 90", hex: "0x41 ~ 0x5A", note: "大写字母（'A'=65，'B'=66）" },
+    { ch: "'a' ~ 'z'", dec: "97 ~ 122", hex: "0x61 ~ 0x7A", note: "小写字母（比对应大写大 32：'a'-'A'=32）" }
+  ];
+
+  const CHEATSHEET_ESCAPES = [
+    { seq: "\\n / \\t / \\r", desc: "换行 / 水平制表符 / 回车" },
+    { seq: "\\\\ / \\' / \\\"", desc: "反斜杠 / 单引号 / 双引号字符本身" },
+    { seq: "\\0", desc: "ASCII 值为 0 的空字符（字符串自动在末尾补 '\\0'）" },
+    { seq: "\\ddd", desc: "1~3 位八进制数代表的字符（如 '\\101' 即 'A'，数字不能含 8/9）" },
+    { seq: "\\xhh", desc: "1~2 位十六进制数代表的字符（如 '\\x41' 即 'A'，小写 x）" }
+  ];
+
+  const CHEATSHEET_FMT = [
+    { fmt: "%d / %ld", io: "int / long 十进制有符号整数", trap: "scanf 必须加取地址符 &（如 &n）" },
+    { fmt: "%o / %x", io: "八进制 / 十六进制无符号整数", trap: "常量写法：八进制 0 开头，十六进制 0x 开头" },
+    { fmt: "%f / %lf", io: "float / double 浮点数", trap: "scanf 读 double 必须用 %lf，printf 均可 %f" },
+    { fmt: "%c / %s", io: "单个字符 / 字符串", trap: "scanf 读 %s 传数组名无需 &，遇空格/回车停止" }
+  ];
+
+  const CHEATSHEET_PITFALLS = [
+    { title: "1. 整数除法截断（改错题最高频）", desc: "1/3、1/i 两侧皆为 int 时直接丢小数得 0；求倒数或比例必须写成 1.0/3 或 (double)1/i。" },
+    { title: "2. 赋值 = 与判等 == 混淆", desc: "if(j=0) 是赋值表达式结果为 0（假），走 else；for(i=0,k=-1;k=1;...) 条件恒为 1 构成死循环。" },
+    { title: "3. switch 穿透与 case 限制", desc: "case 后只能是整型常量或常量表达式（不能含变量）；分支漏写 break 会一路穿透执行下一分支。" },
+    { title: "4. else 就近配对 & 悬挂分号", desc: "else 总与前面最近的未配对 if 匹配（与缩进无关）；while(i<10) 后若无 {} 仅管紧邻一条语句。" },
+    { title: "5. 后缀 i++ 与前缀 ++i", desc: "a=10; printf(\"%d\", a++); 先取值 10 输出再自增为 11；同理 do ; while(c[i++]!='\\0'); 退出时 i 多加了一次。" },
+    { title: "6. 高校传统 C89 / Turbo C 口径", desc: "① 缺省函数返回类型为 int；② 数组定义长度需为常量（int a[n] 在 C89 判不合法）；③ Turbo C 下 int 为 2 字节（0xffffff 截断低 16 位得 -1）；④ sizeof(char) 恒为 1；⑤ putchar 为预定义标识符通常判不可作用户标识符。" }
+  ];
+
+  function renderCheatsheetDrawer() {
+    const root = document.getElementById("cheatsheet-root");
+    if (!root) return;
+    if (!AppState.cheatsheetOpen) {
+      root.innerHTML = "";
+      return;
+    }
+    const tab = AppState.cheatsheetTab || "ops";
+    let bodyHtml = "";
+    if (tab === "ops") {
+      bodyHtml = `
+        <div class="cs-tip-banner">
+          <strong>口诀速记：</strong>括号单目 → 算术（乘除模 &gt; 加减）→ 移位 → 关系（&lt; 高于 ==）→ 按位（&amp; ^ |）→ 逻辑（&amp;&amp; &gt; ||）→ 三目 → 赋值 → <strong>逗号最低</strong>。黄色高亮为期末高频陷阱！
+        </div>
+        <table class="cs-table">
+          <thead><tr><th>级</th><th>运算符</th><th>说明</th><th>结合性</th></tr></thead>
+          <tbody>
+            ${CHEATSHEET_OPS.map(r => `
+              <tr class="${r.hot ? "cs-hot" : ""}">
+                <td><strong>${r.lv}</strong></td>
+                <td><code>${escapeHtml(r.ops)}</code></td>
+                <td>${escapeHtml(r.desc)}</td>
+                <td style="white-space:nowrap;">${r.dir}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } else if (tab === "ascii") {
+      bodyHtml = `
+        <div class="cs-tip-banner">
+          <strong>必背三条：</strong><code>'0' = 48</code>、<code>'A' = 65</code>、<code>'a' = 97</code>；同一字母大小写相差 <strong>32</strong>（小写更大）；字符在内存按 ASCII 码值存储，可直接参与加减运算。
+        </div>
+        <table class="cs-table">
+          <thead><tr><th>字符</th><th>十进制</th><th>十六进制</th><th>考点说明</th></tr></thead>
+          <tbody>
+            ${CHEATSHEET_ASCII.map(r => `
+              <tr>
+                <td><code>${escapeHtml(r.ch)}</code></td>
+                <td><strong>${r.dec}</strong></td>
+                <td><code>${r.hex}</code></td>
+                <td>${escapeHtml(r.note)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div style="font-size:13.5px;font-weight:700;margin-top:4px;">常用转义字符（算作 1 个字符长度）</div>
+        <table class="cs-table">
+          <thead><tr><th>转义写法</th><th>含义与考点</th></tr></thead>
+          <tbody>
+            ${CHEATSHEET_ESCAPES.map(r => `
+              <tr><td><code>${escapeHtml(r.seq)}</code></td><td>${escapeHtml(r.desc)}</td></tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    } else {
+      bodyHtml = `
+        <div style="font-size:13.5px;font-weight:700;">printf / scanf 常用格式符</div>
+        <table class="cs-table">
+          <thead><tr><th>格式符</th><th>对应类型</th><th>高频注意点</th></tr></thead>
+          <tbody>
+            ${CHEATSHEET_FMT.map(r => `
+              <tr>
+                <td><code>${escapeHtml(r.fmt)}</code></td>
+                <td>${escapeHtml(r.io)}</td>
+                <td>${escapeHtml(r.trap)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div style="font-size:13.5px;font-weight:700;margin-top:4px;">C 语言期末高频 6 大考试陷阱</div>
+        <div class="cs-pitfall-list">
+          ${CHEATSHEET_PITFALLS.map(p => `
+            <div class="cs-pitfall">
+              <div class="cs-pitfall-title">${escapeHtml(p.title)}</div>
+              <div class="cs-pitfall-desc">${escapeHtml(p.desc)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="cheatsheet-backdrop" data-action="cs-backdrop-close">
+        <aside class="cheatsheet-drawer" role="dialog" aria-modal="true" aria-label="C 语言考前速查表">
+          <div class="cs-head">
+            <div class="cs-title">⚡ C 语言考前速查表</div>
+            <button type="button" class="btn btn-sm btn-ghost" data-action="close-cheatsheet" aria-label="关闭速查表">✕ 关闭</button>
+          </div>
+          <div class="cs-tabs">
+            <button type="button" class="pill-btn ${tab === "ops" ? "active" : ""}" data-action="set-cs-tab" data-tab="ops">15 级运算符优先级</button>
+            <button type="button" class="pill-btn ${tab === "ascii" ? "active" : ""}" data-action="set-cs-tab" data-tab="ascii">ASCII 码与转义符</button>
+            <button type="button" class="pill-btn ${tab === "pitfalls" ? "active" : ""}" data-action="set-cs-tab" data-tab="pitfalls">格式符与高频陷阱</button>
+          </div>
+          <div class="cs-body">${bodyHtml}</div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function openCheatsheet(bypassConfirm) {
+    if (!bypassConfirm && AppState.view === "exam" && AppState.session && AppState.session.mode === "exam") {
+      AppState.modal = { type: "cheatsheet_confirm" };
+      renderModal();
+      return;
+    }
+    AppState.cheatsheetOpen = true;
+    renderTopbar();
+    renderCheatsheetDrawer();
+  }
+
+  function closeCheatsheet() {
+    if (!AppState.cheatsheetOpen) return;
+    AppState.cheatsheetOpen = false;
+    renderTopbar();
+    renderCheatsheetDrawer();
+  }
+
+  function collectPrintPayload(source) {
+    if (source === "result" && AppState.activeRecord) {
+      const rec = AppState.activeRecord;
+      const qs = rec.items.map(it => getQuestionFallback(it.qid, it.type));
+      return {
+        title: rec.title || "C 语言期末模拟试卷",
+        subtitle: `来源：${getModeLabel(rec.mode)} · 共 ${qs.length} 题 · 打印时间：${formatDateTime(Date.now())}`,
+        questions: qs
+      };
+    }
+    if (source === "notebook") {
+      const nb = AppState.notebook;
+      const isWrong = nb.tab === "wrong";
+      const map = isWrong ? Store.getWrongBook() : Store.getFavorites();
+      let list = Object.values(map)
+        .filter(x => BANK_MAP.has(x.qid))
+        .sort((a, b) => (b.lastAt || b.savedAt || 0) - (a.lastAt || a.savedAt || 0))
+        .map(x => BANK_MAP.get(x.qid));
+      if (nb.type !== "all") list = list.filter(q => q.type === nb.type);
+      return {
+        title: isWrong ? "C 语言期末个人错题专练卷" : "C 语言期末个人收藏精选卷",
+        subtitle: `题型筛选：${nb.type === "all" ? "全部题型" : TYPE_META[nb.type].name} · 共 ${list.length} 题 · 打印时间：${formatDateTime(Date.now())}`,
+        questions: list
+      };
+    }
+    if (source === "memorize") {
+      const list = getMemorizeFilteredList();
+      return {
+        title: "C 语言期末考试背题 / 自测打印卷",
+        subtitle: `当前筛选结果 · 共 ${list.length} 题 · 打印时间：${formatDateTime(Date.now())}`,
+        questions: list
+      };
+    }
+    return { title: "C 语言试卷", subtitle: "", questions: [] };
+  }
+
+  function buildPrintSheetHtml(payload, includeAnswers) {
+    const byType = TYPE_ORDER.map(t => ({
+      type: t,
+      items: payload.questions.filter(q => q.type === t)
+    })).filter(g => g.items.length > 0);
+    const cnIdx = ["一", "二", "三", "四"];
+
+    const qSections = byType.map((g, gi) => {
+      const totalSc = Math.round(g.items.reduce((s, q) => s + (Number(q.score) || TYPE_META[g.type].score), 0) * 10) / 10;
+      return `
+        <section>
+          <div class="ps-section-title">${cnIdx[gi] || (gi + 1)}、${TYPE_META[g.type].name}（共 ${g.items.length} 题，计 ${totalSc} 分）</div>
+          ${g.items.map((q, qi) => {
+            let body = "";
+            if (q.type === "single") {
+              const opts = ["A", "B", "C", "D"].map(k => ({ k, txt: (q.options && q.options[k]) || "" }));
+              const isLong = opts.some(o => o.txt.length > 26);
+              body = `
+                ${q.code ? `<pre class="ps-code">${escapeHtml(q.code)}</pre>` : ""}
+                <div class="ps-opts${isLong ? " long" : ""}">
+                  ${opts.map(o => `<div>${o.k}. ${escapeHtml(o.txt)}</div>`).join("")}
+                </div>
+              `;
+            } else if (q.type === "judge") {
+              body = q.code ? `<pre class="ps-code">${escapeHtml(q.code)}</pre>` : "";
+            } else {
+              body = `<pre class="ps-code">${escapeHtml(q.code || "")}</pre>`;
+            }
+            const blankMark = q.type === "judge" ? " （ &nbsp;&nbsp;&nbsp;&nbsp; ）" : "";
+            return `
+              <div class="ps-q">
+                <div class="ps-q-stem">${qi + 1}. ${escapeHtml(q.stem)}${blankMark}<span class="ps-q-tag">[题库 ${escapeHtml(q.paper)} · #${q.num} · ${q.score}分]</span></div>
+                ${body}
+              </div>
+            `;
+          }).join("")}
+        </section>
+      `;
+    }).join("");
+
+    let ansSection = "";
+    if (includeAnswers) {
+      const ansGroups = byType.map((g, gi) => `
+        <div class="ps-section-title">${cnIdx[gi] || (gi + 1)}、${TYPE_META[g.type].name} · 参考答案与解析</div>
+        ${g.items.map((q, qi) => {
+          if (q.type === "single" || q.type === "judge") {
+            const ans = q.type === "single" ? q.answer : (q.answer ? "✓ 正确" : "✗ 错误");
+            return `
+              <div class="ps-ans-item">
+                <div class="ps-ans-head">第 ${qi + 1} 题（题库 ${escapeHtml(q.paper)} #${q.num}） 答案：${ans}</div>
+                <div>解析：${escapeHtml(q.explanation || "")}</div>
+              </div>
+            `;
+          }
+          if (q.type === "debug") {
+            const fixes = Array.isArray(q.fixes) ? q.fixes : [];
+            const tbl = fixes.length ? `
+              <table class="ps-fix-table">
+                <thead><tr><th>原错误行</th><th>修改为</th><th>说明</th></tr></thead>
+                <tbody>${fixes.map(f => `<tr><td><code>${escapeHtml(f.wrong)}</code></td><td><code>${escapeHtml(f.right)}</code></td><td>${escapeHtml(f.reason || "")}</td></tr>`).join("")}</tbody>
+              </table>
+            ` : "";
+            return `
+              <div class="ps-ans-item">
+                <div class="ps-ans-head">第 ${qi + 1} 题（题库 ${escapeHtml(q.paper)} #${q.num}） 程序改错参考答案</div>
+                ${tbl}
+                <div>解析：${escapeHtml(q.explanation || "")}</div>
+                <pre class="ps-code">${escapeHtml(q.refCode || q.code || "")}</pre>
+              </div>
+            `;
+          }
+          return `
+            <div class="ps-ans-item">
+              <div class="ps-ans-head">第 ${qi + 1} 题（题库 ${escapeHtml(q.paper)} #${q.num}） 程序设计参考代码</div>
+              <div>思路：${escapeHtml(q.explanation || "")}</div>
+              <pre class="ps-code">${escapeHtml(q.refCoreCode || q.refFullCode || "")}</pre>
+            </div>
+          `;
+        }).join("")}
+      `).join("");
+      ansSection = `
+        <div class="ps-ans-page">
+          <div class="ps-header">
+            <h1 class="ps-title">${escapeHtml(payload.title)} — 参考答案与详细解析</h1>
+            <div class="ps-meta">${escapeHtml(payload.subtitle)}</div>
+          </div>
+          ${ansGroups}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="ps-header">
+        <h1 class="ps-title">${escapeHtml(payload.title)}</h1>
+        <div class="ps-meta">${escapeHtml(payload.subtitle)} · ${includeAnswers ? "含末尾参考答案与解析" : "纯空白自测卷（不含答案）"}</div>
+      </div>
+      ${qSections}
+      ${ansSection}
+    `;
+  }
+
+  function executePrintSheet(source, includeAnswers) {
+    const payload = collectPrintPayload(source);
+    if (!payload.questions.length) {
+      showToast("当前没有可打印的题目", "warn");
+      return;
+    }
+    const root = document.getElementById("print-sheet-root");
+    if (!root) return;
+    root.innerHTML = buildPrintSheetHtml(payload, includeAnswers);
+    AppState.modal = null;
+    renderModal();
+    setTimeout(() => {
+      try {
+        window.print();
+      } catch (err) {
+        showToast("当前环境不支持直接调用系统打印", "err");
+      }
+    }, 80);
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawScoreCardCanvas(canvas, rec, theme) {
+    if (!canvas || !rec) return;
+    const W = 450, H = 610, DPR = 2;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.scale(DPR, DPR);
+
+    const isDark = theme === "dark";
+    const st = computeRecordStats(rec);
+    const pct = st.totalMax > 0 ? Math.round((st.totalEarned / st.totalMax) * 100) : 0;
+    const rank = st.pendingSubj > 0
+      ? { label: "待补主观自评 · 客观已出分", color: "#d97706", bg: isDark ? "rgba(251,191,36,0.18)" : "#fef3c7" }
+      : pct >= 90
+        ? { label: "🏆 满绩学霸 · 稳拿高分", color: "#16a34a", bg: isDark ? "rgba(74,222,128,0.18)" : "#dcfce7" }
+        : pct >= 80
+          ? { label: "🔥 实力在线 · 稳过冲优", color: "#2563eb", bg: isDark ? "rgba(96,165,250,0.20)" : "#dbeafe" }
+          : pct >= 60
+            ? { label: "✅ 顺利通关 · 继续巩固", color: "#059669", bg: isDark ? "rgba(52,211,153,0.18)" : "#d1fae5" }
+            : { label: "💪 考前冲刺 · 错题复盘", color: "#dc2626", bg: isDark ? "rgba(248,113,113,0.18)" : "#fee2e2" };
+
+    // 背景渐变
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    if (isDark) {
+      bgGrad.addColorStop(0, "#0f172a");
+      bgGrad.addColorStop(1, "#1e293b");
+    } else {
+      bgGrad.addColorStop(0, "#eff6ff");
+      bgGrad.addColorStop(0.5, "#ffffff");
+      bgGrad.addColorStop(1, "#f8fafc");
+    }
+    ctx.fillStyle = bgGrad;
+    roundRectPath(ctx, 0, 0, W, H, 18);
+    ctx.fill();
+
+    // 外框
+    ctx.strokeStyle = isDark ? "#334155" : "#dbeafe";
+    ctx.lineWidth = 1.5;
+    roundRectPath(ctx, 1, 1, W - 2, H - 2, 18);
+    ctx.stroke();
+
+    const textPrimary = isDark ? "#f1f5f9" : "#0f172a";
+    const textMuted = isDark ? "#94a3b8" : "#64748b";
+    const cardBg = isDark ? "rgba(30,41,59,0.88)" : "#ffffff";
+    const borderCol = isDark ? "#334155" : "#e2e8f0";
+
+    // 顶部品牌条
+    const logoGrad = ctx.createLinearGradient(24, 24, 58, 58);
+    logoGrad.addColorStop(0, "#2563eb");
+    logoGrad.addColorStop(1, "#7c3aed");
+    ctx.fillStyle = logoGrad;
+    roundRectPath(ctx, 24, 24, 34, 34, 9);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '800 15px Consolas, "Courier New", monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("C;", 41, 41);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = textPrimary;
+    ctx.font = '700 15px "Microsoft YaHei", sans-serif';
+    ctx.fillText("C 语言期末考试成绩单", 68, 34);
+    ctx.fillStyle = textMuted;
+    ctx.font = '500 11.5px "Microsoft YaHei", sans-serif';
+    const titleStr = String(rec.title || "模拟考试").slice(0, 22);
+    ctx.fillText(`${getModeLabel(rec.mode)} · ${titleStr}`, 68, 52);
+
+    // 得分圆环
+    const cx = W / 2, cy = 164, rad = 64;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = isDark ? "#334155" : "#e2e8f0";
+    ctx.lineWidth = 11;
+    ctx.stroke();
+
+    const ringGrad = ctx.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad);
+    if (pct >= 60) {
+      ringGrad.addColorStop(0, "#2563eb");
+      ringGrad.addColorStop(1, "#16a34a");
+    } else {
+      ringGrad.addColorStop(0, "#f59e0b");
+      ringGrad.addColorStop(1, "#dc2626");
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pct / 100));
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 11;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = textPrimary;
+    ctx.font = '800 36px Consolas, "Microsoft YaHei", sans-serif';
+    ctx.fillText(String(st.totalEarned), cx, cy - 4);
+    ctx.fillStyle = textMuted;
+    ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+    ctx.fillText(`满分 ${st.totalMax} 分 · 折算 ${pct}%`, cx, cy + 25);
+
+    // 段位胶囊
+    ctx.font = '700 13px "Microsoft YaHei", sans-serif';
+    const badgeW = Math.min(W - 64, ctx.measureText(rank.label).width + 32);
+    ctx.fillStyle = rank.bg;
+    roundRectPath(ctx, cx - badgeW / 2, 244, badgeW, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = isDark ? "#f8fafc" : rank.color;
+    ctx.fillText(rank.label, cx, 258);
+
+    // 3 格核心指标
+    const metrics = [
+      { v: `${st.objAccuracy}%`, k: `客观正确率 (${st.objCorrectCount}/${st.objTotalCount})` },
+      { v: formatDuration(rec.elapsedSec), k: "本次作答用时" },
+      { v: formatDateTime(rec.submittedAt).slice(5, 16), k: "交卷时间" }
+    ];
+    const boxY = 290, boxH = 62, gap = 10, boxW = (W - 48 - gap * 2) / 3;
+    metrics.forEach((m, i) => {
+      const x = 24 + i * (boxW + gap);
+      ctx.fillStyle = cardBg;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      roundRectPath(ctx, x, boxY, boxW, boxH, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillStyle = textPrimary;
+      ctx.font = '700 15px Consolas, "Microsoft YaHei", sans-serif';
+      ctx.fillText(m.v, x + boxW / 2, boxY + 24);
+      ctx.fillStyle = textMuted;
+      ctx.font = '500 10.5px "Microsoft YaHei", sans-serif';
+      ctx.fillText(m.k, x + boxW / 2, boxY + 46);
+    });
+
+    // 分题型明细卡片
+    const listY = 368, listH = 186;
+    ctx.fillStyle = cardBg;
+    ctx.strokeStyle = borderCol;
+    roundRectPath(ctx, 24, listY, W - 48, listH, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = textPrimary;
+    ctx.font = '700 13px "Microsoft YaHei", sans-serif';
+    ctx.fillText("分题型得分明细", 40, listY + 24);
+
+    const activeTypes = TYPE_ORDER.filter(t => st.byType[t].total > 0);
+    activeTypes.forEach((t, idx) => {
+      const bt = st.byType[t];
+      const ry = listY + 52 + idx * 33;
+      const rate = bt.maxScore > 0 ? Math.min(1, bt.earned / bt.maxScore) : 0;
+      ctx.textAlign = "left";
+      ctx.fillStyle = textPrimary;
+      ctx.font = '600 12px "Microsoft YaHei", sans-serif';
+      ctx.fillText(TYPE_META[t].name, 40, ry);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = textMuted;
+      ctx.font = '600 11.5px Consolas, "Microsoft YaHei", sans-serif';
+      const detail = (t === "single" || t === "judge")
+        ? `对 ${bt.correct}/${bt.total} · ${bt.earned}/${bt.maxScore}分`
+        : `已评 ${bt.graded}/${bt.total} · ${bt.earned}/${bt.maxScore}分`;
+      ctx.fillText(detail, W - 40, ry);
+
+      // 进度条
+      const bx = 40, bw = W - 80, by = ry + 10, bh = 6;
+      ctx.fillStyle = isDark ? "#334155" : "#e2e8f0";
+      roundRectPath(ctx, bx, by, bw, bh, 3);
+      ctx.fill();
+      if (rate > 0) {
+        ctx.fillStyle = (t === "debug" || t === "program") ? "#7c3aed" : (rate >= 0.6 ? "#16a34a" : "#2563eb");
+        roundRectPath(ctx, bx, by, Math.max(6, bw * rate), bh, 3);
+        ctx.fill();
+      }
+    });
+
+    // 底部水印
+    ctx.textAlign = "center";
+    ctx.fillStyle = textMuted;
+    ctx.font = '500 11px Consolas, "Microsoft YaHei", sans-serif';
+    ctx.fillText("C 语言期末考试系统 · sailor-lzf.github.io/Sailor/c-exam-system/", W / 2, H - 24);
+  }
+
+  function renderShareCardCanvasInModal() {
+    const canvas = document.getElementById("share-score-canvas");
+    if (!canvas || !AppState.activeRecord) return;
+    const theme = AppState.shareCardTheme || AppState.theme;
+    drawScoreCardCanvas(canvas, AppState.activeRecord, theme);
+  }
+
+  function downloadShareCardPng() {
+    const canvas = document.getElementById("share-score-canvas");
+    if (!canvas || !AppState.activeRecord) return;
+    const st = computeRecordStats(AppState.activeRecord);
+    const safeTitle = String(AppState.activeRecord.title || "模拟考").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 24);
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = `C语言成绩单_${safeTitle}_${st.totalEarned}分.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("成绩单分享图已下载（PNG）", "ok");
+  }
+
+  window.addEventListener("afterprint", () => {
+    const root = document.getElementById("print-sheet-root");
+    if (root) root.innerHTML = "";
+  });
+
+  /* =========================================================
      顶部导航栏渲染
      ========================================================= */
   function renderTopbar() {
@@ -8995,6 +10236,9 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
         </nav>
 
         <div class="topbar-actions">
+          <button type="button" class="topbar-cs-btn ${AppState.cheatsheetOpen ? "active" : ""}" data-action="open-cheatsheet" title="打开 C 语言考前速查表（优先级 / ASCII / 高频坑）">
+            <span>⚡</span><span class="cs-btn-txt">速查表</span>
+          </button>
           <button type="button" class="icon-btn" data-action="toggle-theme" title="切换亮色 / 暗黑主题" aria-label="切换主题">
             ${themeIcon}
           </button>
@@ -9601,9 +10845,11 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
             ${inWrong ? "已掌握 · 移出错题本" : "加入错题本"}
           </button>
         </div>
-        <div class="code-compare-grid">
-          <div data-user-code-slot="${escapeHtml(item.itemId)}">${renderReadonlyCodeHtml(userCode, "你的作答代码")}</div>
-          <div>${renderReadonlyCodeHtml(refCode, item.type === "debug" ? "修正后参考代码" : "完整参考代码")}</div>
+        <div data-compare-slot="${escapeHtml(item.itemId)}">
+          ${renderCodeCompareBlock(userCode, refCode, {
+            leftTitle: "你的作答代码",
+            rightTitle: item.type === "debug" ? "修正后参考代码" : "完整参考代码"
+          })}
         </div>
         ${item.type === "debug" ? renderDebugFixTableHtml(q.fixes) : ""}
         <div class="analysis-text"><strong>${item.type === "debug" ? "综合说明" : "思路解析"}：</strong>${escapeHtml(q.explanation)}</div>
@@ -9894,6 +11140,8 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" data-action="open-share-card">🖼️ 成绩单分享图</button>
+                <button type="button" class="btn btn-sm" data-action="open-print-modal" data-print-source="result">🖨️ 打印 A4 卷</button>
                 <button type="button" class="btn btn-sm" data-nav="home">返回首页</button>
                 <button type="button" class="btn btn-sm" data-nav="history">历史记录</button>
                 <button type="button" class="btn btn-sm btn-primary" data-action="quick-random-exam">再考一套随机卷</button>
@@ -10045,10 +11293,11 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
         ? `<button type="button" class="btn btn-sm btn-ghost" data-action="toggle-res-progmode" data-item-id="${escapeHtml(item.itemId)}">${pMode === "core" ? "切换完整代码" : "仅看核心代码"}</button>`
         : "";
       bodyHtml = `
-        <div class="code-compare-grid">
-          <div>${renderReadonlyCodeHtml(userCode, "你的作答代码")}</div>
-          <div>${renderReadonlyCodeHtml(refCode, item.type === "debug" ? "修正后完整代码" : (pMode === "core" ? "参考核心代码" : "完整参考代码"), toggleBtn)}</div>
-        </div>
+        ${renderCodeCompareBlock(userCode, refCode, {
+          leftTitle: "你的作答代码",
+          rightTitle: item.type === "debug" ? "修正后完整代码" : (pMode === "core" ? "参考核心代码" : "完整参考代码"),
+          rightExtra: toggleBtn
+        })}
         ${item.type === "debug" ? renderDebugFixTableHtml(q.fixes) : ""}
         <div class="analysis-box">
           <div class="analysis-head">
@@ -10177,6 +11426,9 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
             </div>
             <button type="button" class="btn btn-sm ${m.hideAnswers ? "btn-primary" : ""}" data-action="memo-toggle-hide">
               ${m.hideAnswers ? "🙈 默背模式（隐藏答案）" : "👁 显示全部答案"}
+            </button>
+            <button type="button" class="btn btn-sm" data-action="open-print-modal" data-print-source="memorize" ${list.length === 0 ? "disabled" : ""}>
+              🖨️ 打印 A4 卷
             </button>
           </div>
         </div>
@@ -10337,6 +11589,9 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" data-action="open-print-modal" data-print-source="notebook" ${filtered.length === 0 ? "disabled" : ""}>
+              🖨️ 打印 A4 卷
+            </button>
             <button type="button" class="btn btn-primary" data-action="${isWrongTab ? "start-wrong-drill" : "start-fav-drill"}" ${filtered.length === 0 ? "disabled" : ""}>
               ${isWrongTab ? `一键错题专项重练 (${filtered.length} 题)` : `一键收藏专项重练 (${filtered.length} 题)`}
             </button>
@@ -11319,6 +12574,69 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
           <button type="button" class="btn btn-primary" data-action="close-modal">知道了</button>
         </div>
       `;
+    } else if (type === "cheatsheet_confirm") {
+      html = `
+        <div class="modal-head">
+          <div class="modal-title">⚡ 正在正式模拟考试中</div>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button>
+        </div>
+        <div style="font-size:14px;line-height:1.7;color:var(--text-secondary);">
+          当前处于全真模拟考状态，确认要展开「C 语言考前速查表」查阅运算符优先级与考点吗？
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-action="close-modal">先不看，继续独立作答</button>
+          <button type="button" class="btn btn-primary" data-action="confirm-open-cheatsheet">确认打开速查表</button>
+        </div>
+      `;
+    } else if (type === "print_options") {
+      const src = (data && data.source) || "notebook";
+      const payload = collectPrintPayload(src);
+      html = `
+        <div class="modal-head">
+          <div class="modal-title">🖨️ 打印 / 另存为 A4 试卷 PDF</div>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button>
+        </div>
+        <div style="font-size:13.5px;line-height:1.7;color:var(--text-secondary);">
+          <div style="margin-bottom:10px;">
+            将按专业 A4 纸质试卷格式排版输出：<strong>${escapeHtml(payload.title)}</strong>（共 <strong>${payload.questions.length}</strong> 题）。在浏览器打印窗口中将目标打印机设为「另存为 PDF」即可保存电子卷。
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+            <button type="button" class="btn" style="padding:12px;flex-direction:column;height:auto;gap:4px;" data-action="do-print-sheet" data-print-source="${escapeHtml(src)}" data-include-ans="0">
+              <strong>📄 仅打印题目（空白卷）</strong>
+              <span style="font-size:11.5px;color:var(--text-muted);font-weight:400;">不含答案，适合纸笔自测重刷</span>
+            </button>
+            <button type="button" class="btn btn-primary" style="padding:12px;flex-direction:column;height:auto;gap:4px;" data-action="do-print-sheet" data-print-source="${escapeHtml(src)}" data-include-ans="1">
+              <strong>📚 题目 + 末尾答案解析</strong>
+              <span style="font-size:11.5px;opacity:0.9;font-weight:400;">前卷后析独立分页，方便复盘背诵</span>
+            </button>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-action="close-modal">取消</button>
+        </div>
+      `;
+    } else if (type === "share_card") {
+      const curSkin = AppState.shareCardTheme || AppState.theme;
+      html = `
+        <div class="modal-head">
+          <div class="modal-title">🖼️ 成绩单分享图预览</div>
+          <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button>
+        </div>
+        <div class="share-card-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">纯本地高清生成，不上传任何数据，可直接发群晒分</span>
+          <div class="pill-group">
+            <button type="button" class="pill-btn ${curSkin === "light" ? "active" : ""}" data-action="switch-share-theme" data-skin="light">☀️ 清爽浅色</button>
+            <button type="button" class="pill-btn ${curSkin === "dark" ? "active" : ""}" data-action="switch-share-theme" data-skin="dark">🌙 暗黑极客</button>
+          </div>
+        </div>
+        <div class="share-card-preview">
+          <canvas id="share-score-canvas"></canvas>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-action="close-modal">关闭</button>
+          <button type="button" class="btn btn-primary" data-action="download-share-card">💾 下载高清 PNG 成绩单</button>
+        </div>
+      `;
     }
 
     host.innerHTML = `
@@ -11326,6 +12644,9 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
         <div class="modal-panel" role="dialog" aria-modal="true">${html}</div>
       </div>
     `;
+    if (type === "share_card") {
+      renderShareCardCanvasInModal();
+    }
   }
 
   /* =========================================================
@@ -11537,13 +12858,19 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
     const doSave = () => {
       Store.saveActiveSession(s);
       syncExamProgressChrome();
-      // 若即时练习中主观题已展开并排对照，同步更新左侧“你的作答代码”只读视图
+      // 若即时练习中主观题已展开并排对照，同步更新左侧代码与逐行 Diff 差异
       if (isPracticeLike(s.mode) && s.revealed[itemId] && idx >= 0) {
-        const slot = document.querySelector(`[data-user-code-slot="${CSS.escape ? CSS.escape(itemId) : itemId}"]`);
+        const escId = CSS.escape ? CSS.escape(itemId) : itemId;
+        const slot = document.querySelector(`[data-compare-slot="${escId}"]`);
         if (slot) {
-          const q = BANK_MAP.get(s.items[idx].qid);
+          const item = s.items[idx];
+          const q = getQuestionFallback(item.qid, item.type);
           const displayCode = codeVal && codeVal.length > 0 ? codeVal : (q ? q.code : "");
-          slot.innerHTML = renderReadonlyCodeHtml(displayCode, "你的作答代码");
+          const refCode = item.type === "debug" ? q.refCode : q.refFullCode;
+          slot.innerHTML = renderCodeCompareBlock(displayCode, refCode, {
+            leftTitle: "你的作答代码",
+            rightTitle: item.type === "debug" ? "修正后参考代码" : "完整参考代码"
+          });
         }
       }
     };
@@ -11955,6 +13282,79 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
         if (codeEl) copyText(codeEl.textContent || "");
         break;
       }
+
+      case "copy-diff-code": {
+        const box = target.closest(".diff-box");
+        if (box && box.dataset.copyRaw !== undefined) copyText(box.dataset.copyRaw);
+        break;
+      }
+
+      case "toggle-code-diff":
+        AppState.showCodeDiff = !AppState.showCodeDiff;
+        if (AppState.view === "exam" && AppState.session) {
+          const item = AppState.session.items[AppState.session.currentIndex];
+          if (!item || !patchExamItemCard(item.itemId, false)) render(true);
+        } else {
+          render(true);
+        }
+        break;
+
+      case "open-cheatsheet":
+        if (AppState.cheatsheetOpen) closeCheatsheet();
+        else openCheatsheet(false);
+        break;
+
+      case "confirm-open-cheatsheet":
+        AppState.modal = null;
+        renderModal();
+        openCheatsheet(true);
+        break;
+
+      case "close-cheatsheet":
+        closeCheatsheet();
+        break;
+
+      case "cs-backdrop-close":
+        if (e.target === target) closeCheatsheet();
+        break;
+
+      case "set-cs-tab":
+        AppState.cheatsheetTab = target.dataset.tab || "ops";
+        renderCheatsheetDrawer();
+        break;
+
+      case "open-print-modal": {
+        const src = target.dataset.printSource || "notebook";
+        const payload = collectPrintPayload(src);
+        if (!payload.questions.length) {
+          showToast("当前没有可打印的题目", "warn");
+          break;
+        }
+        AppState.modal = { type: "print_options", data: { source: src } };
+        renderModal();
+        break;
+      }
+
+      case "do-print-sheet":
+        executePrintSheet(target.dataset.printSource || "notebook", target.dataset.includeAns === "1");
+        break;
+
+      case "open-share-card":
+        if (AppState.activeRecord) {
+          AppState.shareCardTheme = AppState.theme;
+          AppState.modal = { type: "share_card" };
+          renderModal();
+        }
+        break;
+
+      case "switch-share-theme":
+        AppState.shareCardTheme = target.dataset.skin === "dark" ? "dark" : "light";
+        renderModal();
+        break;
+
+      case "download-share-card":
+        downloadShareCardPng();
+        break;
 
       case "toggle-flag": {
         const s = AppState.session;
@@ -12652,6 +14052,13 @@ window.EXAM_BANK = [{"id":"3370-single-1","paper":"3370","type":"single","num":1
       if (e.key === "Escape") {
         AppState.modal = null;
         renderModal();
+      }
+      return;
+    }
+
+    if (AppState.cheatsheetOpen) {
+      if (e.key === "Escape") {
+        closeCheatsheet();
       }
       return;
     }
