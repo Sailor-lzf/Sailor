@@ -5,4 +5,4 @@
 - **agy-fast** (gy-fast/): [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) — 本地 MCP 加速插件
 - **antigravity-codex-theme** (ntigravity-codex-theme/): [nkjDSLcvanv/antigravity-codex-theme](https://github.com/nkjDSLcvanv/antigravity-codex-theme) — Codex 昼夜主题、中文界面与用量统计插件
 
-- **c-exam-system** (`c-exam-system/`): [C 语言期末考试系统（离线单文件版）](./c-exam-system/README.md) — 内置 3370–3374 题库（220 题）、VS Code 风格代码高亮、错题本、离线 PDF/DOCX 转 JSON 导入与一键打包功能
+- **c-exam-system** (`c-exam-system/`): [练习系统（多编程语言离线单文件版）](./c-exam-system/README.md) — 支持 C / C++ / Python / Java / JavaScript 及自定义语言手动切换与题库完全隔离（保留内置 C 3370–3374 题库，其他语言默认空白可自行导入）、多语言 VS Code 高亮与速查表、错题本、离线 PDF/DOCX 转 JSON、全量备份恢复与多语言一键打包
