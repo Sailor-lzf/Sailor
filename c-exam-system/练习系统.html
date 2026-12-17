@@ -291,7 +291,13 @@ button {
   font-family: var(--font-code);
   font-weight: 700;
   font-size: 15px;
+  line-height: 1.05;
   letter-spacing: -0.5px;
+  padding: 2px;
+  text-align: center;
+  word-break: break-all;
+  overflow: hidden;
+  flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
@@ -3602,13 +3608,15 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-shrink: 0;
+  flex-shrink: 1;
   min-width: 0;
+  max-width: 100%;
 }
 
 .lang-switcher-wrap {
   position: relative;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .lang-trigger {
@@ -3616,6 +3624,7 @@ button {
   align-items: center;
   gap: 7px;
   height: 34px;
+  max-width: 190px;
   padding: 0 10px 0 7px;
   border-radius: 9px;
   border: 1px solid var(--border-strong);
@@ -3626,6 +3635,15 @@ button {
   box-shadow: var(--shadow-xs);
   transition: all 0.16s ease;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.lang-trigger-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 112px;
 }
 
 .lang-trigger:hover,
@@ -3639,6 +3657,7 @@ button {
   display: inline-grid;
   place-items: center;
   min-width: 24px;
+  max-width: 58px;
   height: 22px;
   padding: 0 5px;
   border-radius: 6px;
@@ -3647,6 +3666,10 @@ button {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .lang-caret {
@@ -3776,7 +3799,12 @@ button {
   color: #fff;
   font-family: var(--font-code);
   font-size: 22px;
+  line-height: 1.12;
   font-weight: 800;
+  padding: 4px;
+  text-align: center;
+  word-break: break-all;
+  overflow: hidden;
   box-shadow: var(--shadow-md);
 }
 
@@ -3785,6 +3813,8 @@ button {
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
+  max-width: 100%;
+  word-break: break-word;
 }
 
 .empty-lang-desc {
@@ -3792,6 +3822,7 @@ button {
   font-size: 14px;
   color: var(--text-secondary);
   line-height: 1.75;
+  word-break: break-word;
 }
 
 .empty-lang-actions {
@@ -3800,6 +3831,15 @@ button {
   justify-content: center;
   gap: 10px;
   margin-top: 4px;
+  max-width: 100%;
+}
+
+.empty-lang-actions .btn,
+.lang-quick-chips .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .lang-quick-switch-box {
@@ -3876,17 +3916,51 @@ button {
   box-shadow: 0 0 0 2px var(--bg-surface) inset;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1180px) {
   .brand-sub {
     display: none;
+  }
+  .lang-trigger {
+    max-width: 165px;
+  }
+  .lang-trigger-name {
+    max-width: 92px;
+  }
+}
+
+@media (max-width: 980px) {
+  .topbar-inner {
+    height: auto;
+    padding: 9px 14px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .nav-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: space-between;
+  }
+  .nav-tab {
+    flex: 1;
+    justify-content: center;
   }
 }
 
 @media (max-width: 768px) {
+  .topbar-brand-group {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
   .lang-trigger {
     height: 32px;
+    max-width: 44vw;
     padding: 0 8px 0 6px;
     font-size: 12.5px;
+  }
+  .lang-trigger-name {
+    max-width: 26vw;
   }
   .lang-dropdown {
     position: fixed;
@@ -4021,6 +4095,9 @@ window.EXAM_CUSTOM_LANGS = [];
   const CUSTOM_LANGS_STORAGE_KEY = BUILD_ID === "builtin-v1"
     ? STORAGE_KEYS.customLangs
     : `${STORAGE_KEYS.customLangs}::${BUILD_ID}`;
+  const CURRENT_LANG_STORAGE_KEY = BUILD_ID === "builtin-v1"
+    ? STORAGE_KEYS.currentLang
+    : `${STORAGE_KEYS.currentLang}::${BUILD_ID}`;
 
   function getLangStorageKey(baseKey, langId) {
     const lid = String(langId || currentLangId || "c");
@@ -4124,7 +4201,7 @@ window.EXAM_CUSTOM_LANGS = [];
 
   rebuildLanguages();
   (function initCurrentLang() {
-    const saved = safeRead(STORAGE_KEYS.currentLang, null);
+    const saved = safeRead(CURRENT_LANG_STORAGE_KEY, null);
     const defaultPacked = typeof global.EXAM_DEFAULT_LANG === "string" ? global.EXAM_DEFAULT_LANG : "";
     const candidate = (typeof saved === "string" && LANGUAGES.some(l => l.id === saved))
       ? saved
@@ -4153,7 +4230,7 @@ window.EXAM_CUSTOM_LANGS = [];
     const lid = String(langId || "").trim();
     if (!LANGUAGES.some(l => l.id === lid)) return false;
     currentLangId = lid;
-    safeWrite(STORAGE_KEYS.currentLang, lid);
+    safeWrite(CURRENT_LANG_STORAGE_KEY, lid);
     rebuildBank();
     return true;
   }
@@ -4221,7 +4298,7 @@ window.EXAM_CUSTOM_LANGS = [];
     safeWrite(getCustomBankKeyForLang(lid), null);
     if (currentLangId === lid) {
       currentLangId = "c";
-      safeWrite(STORAGE_KEYS.currentLang, "c");
+      safeWrite(CURRENT_LANG_STORAGE_KEY, "c");
     }
     rebuildLanguages();
     rebuildBank();
@@ -4630,7 +4707,7 @@ window.EXAM_CUSTOM_LANGS = [];
   ]);
 
   const C_TOKEN_RE = /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|^[ \t]*#[ \t]*[a-zA-Z_]\w*(?:[ \t]*<[^>\n]+>)?|\b0[xX][0-9a-fA-F']+[uUlL]*\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFlLuU]*\b|\b[a-zA-Z_]\w*\b/gm;
-  const PY_TOKEN_RE = /#[^\n]*|(?:[fFrRbBuU]{1,2})?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|^[ \t]*@[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*|\b0[xXoObB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?j?\b|\b[a-zA-Z_]\w*\b/gm;
+  const PY_TOKEN_RE = /#[^\n]*|(?:[fFrR]{2}|[bBrR]{2}|[fFrRbBuU])?(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|^[ \t]*@[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*|\b0[xXoObB][0-9a-fA-F_]+\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?j?\b|\b[a-zA-Z_]\w*\b/gm;
   const JAVA_TOKEN_RE = /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"""[\s\S]*?(?:"""|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|@[a-zA-Z_]\w*|\b0[xX][0-9a-fA-F_]+[lL]?\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?[fFdDlL]?\b|\b[a-zA-Z_]\w*\b/gm;
   const JS_TOKEN_RE = /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b0[xXoObB][0-9a-fA-F_]+n?\b|\b\d[\d_]*(?:\.[\d_]+)?(?:[eE][+-]?[\d_]+)?n?\b|\b[a-zA-Z_$][\w$]*\b/gm;
   const PLAIN_TOKEN_RE = /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\b0[xX][0-9a-fA-F_]+\b|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*\b/gm;
@@ -5153,14 +5230,86 @@ window.EXAM_CUSTOM_LANGS = [];
     const src = String(code == null ? "" : code).replace(/\r\n?/g, "\n");
     const isPython = resolveHighlighterMode(langId || currentLangId) === "python";
     if (isPython) {
+      // 状态感知扫描：正确识别多行三引号字符串（不把内部 '#' 当注释），同时保留每行缩进层级
       const normLines = [];
-      for (const rawLine of src.split("\n")) {
-        const indentMatch = rawLine.match(/^[ \t]*/);
-        const indentLen = (indentMatch ? indentMatch[0].replace(/\t/g, "    ").length : 0);
-        const toks = tokenizeLineForAutoGrade(rawLine, true);
-        if (!toks.length) continue;
-        normLines.push(`${indentLen}:${toks.join("\u0001")}`);
+      const n = src.length;
+      const isWord = c => /[A-Za-z0-9_$]/.test(c) || c.charCodeAt(0) > 127;
+      const ops3 = ["<<=", ">>=", "...", "===", "!==", "**=", "//="];
+      const ops2 = ["++", "--", "->", "=>", "::", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "##", "**", "//", ":="];
+      let i = 0;
+      let atLineStart = true;
+      let curIndent = 0;
+      let curTokens = [];
+      const flushLine = () => {
+        if (curTokens.length > 0) {
+          normLines.push(`${curIndent}:${curTokens.join("\u0001")}`);
+        }
+        curTokens = [];
+        curIndent = 0;
+        atLineStart = true;
+      };
+      while (i < n) {
+        if (atLineStart) {
+          let ind = 0;
+          while (i < n && (src[i] === " " || src[i] === "\t")) {
+            ind += src[i] === "\t" ? 4 : 1;
+            i++;
+          }
+          curIndent = ind;
+          atLineStart = false;
+          if (i >= n) break;
+        }
+        const c = src[i];
+        const nx = src[i + 1];
+        if (c === "\n") {
+          flushLine();
+          i++;
+          continue;
+        }
+        if (c === " " || c === "\t" || c === "\r") { i++; continue; }
+        if (c === "\\" && nx === "\n") { i += 2; continue; }
+        if (c === "#") {
+          while (i < n && src[i] !== "\n") i++;
+          continue;
+        }
+        // Python 字符串前缀（r/f/b/u/fr/rf/br/rb）+ 三引号或单/双引号
+        const prefMatch = src.slice(i, i + 5).match(/^([fFrR]{2}|[bBrR]{2}|[fFrRbBuU])?("""|'''|"|')/);
+        if (prefMatch) {
+          const pref = prefMatch[1] || "";
+          const quote = prefMatch[2];
+          let j = i + pref.length + quote.length;
+          if (quote.length === 3) {
+            while (j < n) {
+              if (src[j] === "\\") { j += 2; continue; }
+              if (src.slice(j, j + 3) === quote) { j += 3; break; }
+              j++;
+            }
+          } else {
+            while (j < n && src[j] !== "\n") {
+              if (src[j] === "\\") { j += 2; continue; }
+              if (src[j] === quote) { j++; break; }
+              j++;
+            }
+          }
+          curTokens.push(src.slice(i, j));
+          i = j;
+          continue;
+        }
+        if (/[A-Za-z_$]/.test(c) || c.charCodeAt(0) > 127) {
+          let j = i + 1; while (j < n && isWord(src[j])) j++;
+          curTokens.push(src.slice(i, j)); i = j; continue;
+        }
+        if (/[0-9]/.test(c)) {
+          let j = i + 1; while (j < n && /[A-Za-z0-9_.]/.test(src[j])) j++;
+          curTokens.push(src.slice(i, j)); i = j; continue;
+        }
+        const three = src.slice(i, i + 3);
+        if (ops3.includes(three)) { curTokens.push(three); i += 3; continue; }
+        const two = src.slice(i, i + 2);
+        if (ops2.includes(two)) { curTokens.push(two); i += 2; continue; }
+        curTokens.push(c); i++;
       }
+      flushLine();
       return normLines.join("\u0002");
     }
     return tokenizeLineForAutoGrade(src, false).join("\u0001");
@@ -5185,14 +5334,20 @@ window.EXAM_CUSTOM_LANGS = [];
       byType[t] = { total: 0, maxScore: 0, earned: 0, correct: 0, answered: 0, graded: 0 };
     }
     let objEarned = 0, objMax = 0, subjEarned = 0, subjMax = 0, pendingSubj = 0;
+    const safeRec = (record && typeof record === "object") ? record : {};
+    const items = Array.isArray(safeRec.items) ? safeRec.items : [];
+    const answers = (safeRec.answers && typeof safeRec.answers === "object") ? safeRec.answers : {};
+    const selfScores = (safeRec.selfScores && typeof safeRec.selfScores === "object") ? safeRec.selfScores : {};
 
-    for (const item of record.items) {
+    for (const item of items) {
+      if (!item || typeof item !== "object" || !byType[item.type]) continue;
       const st = byType[item.type];
+      const itemScore = Number(item.score) || 0;
       st.total += 1;
-      st.maxScore += item.score;
-      const ans = record.answers[item.itemId];
+      st.maxScore += itemScore;
+      const ans = answers[item.itemId];
       if (item.type === "single" || item.type === "judge") {
-        objMax += item.score;
+        objMax += itemScore;
         const ev = evaluateObjective(item, ans);
         if (ev.answered) st.answered += 1;
         if (ev.correct) {
@@ -5201,11 +5356,11 @@ window.EXAM_CUSTOM_LANGS = [];
           objEarned += ev.earned;
         }
       } else {
-        subjMax += item.score;
-        if (isItemAnswered(record, item)) st.answered += 1;
-        const sc = record.selfScores[item.itemId];
+        subjMax += itemScore;
+        if (isItemAnswered({ answers }, item)) st.answered += 1;
+        const sc = selfScores[item.itemId];
         if (typeof sc === "number" && !Number.isNaN(sc)) {
-          const clamped = Math.max(0, Math.min(item.score, sc));
+          const clamped = Math.max(0, Math.min(itemScore, sc));
           st.graded += 1;
           st.earned += clamped;
           subjEarned += clamped;
@@ -5263,7 +5418,15 @@ window.EXAM_CUSTOM_LANGS = [];
 
     getWrongBook(langId) {
       const raw = safeRead(getLangStorageKey(STORAGE_KEYS.wrong, langId), {});
-      return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+      const clean = {};
+      for (const k of Object.keys(raw)) {
+        const entry = raw[k];
+        if (entry && typeof entry === "object" && typeof entry.qid === "string" && entry.qid) {
+          clean[k] = entry;
+        }
+      }
+      return clean;
     },
     addWrong(qid, lastWrongLabel) {
       if (!BANK_MAP.has(qid)) return;
@@ -5290,7 +5453,15 @@ window.EXAM_CUSTOM_LANGS = [];
 
     getFavorites(langId) {
       const raw = safeRead(getLangStorageKey(STORAGE_KEYS.fav, langId), {});
-      return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {};
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+      const clean = {};
+      for (const k of Object.keys(raw)) {
+        const entry = raw[k];
+        if (entry && typeof entry === "object" && typeof entry.qid === "string" && entry.qid) {
+          clean[k] = entry;
+        }
+      }
+      return clean;
     },
     toggleFavorite(qid) {
       const map = this.getFavorites();
@@ -5310,7 +5481,13 @@ window.EXAM_CUSTOM_LANGS = [];
 
     getHistory(langId) {
       const list = safeRead(getLangStorageKey(STORAGE_KEYS.history, langId), []);
-      return Array.isArray(list) ? list : [];
+      if (!Array.isArray(list)) return [];
+      return list.filter(r => r && typeof r === "object" && Array.isArray(r.items)).map(r => {
+        if (!r.answers || typeof r.answers !== "object") r.answers = {};
+        if (!r.selfScores || typeof r.selfScores !== "object") r.selfScores = {};
+        if (!r.flags || typeof r.flags !== "object") r.flags = {};
+        return r;
+      });
     },
     saveHistoryRecord(record) {
       const list = this.getHistory();
@@ -5332,9 +5509,11 @@ window.EXAM_CUSTOM_LANGS = [];
     },
 
     getPrefs(langId) {
+      const targetLang = String(langId || currentLangId || "c");
+      const langPapers = targetLang === currentLangId ? PAPERS : computeBankForLang(targetLang).papers;
       const defaults = {
         mode: "exam",
-        papers: PAPERS.length ? [PAPERS[0]] : [],
+        papers: langPapers.length ? [langPapers[0]] : [],
         dedup: true,
         shuffleOptions: false,
         shuffleQuestions: false,
@@ -5344,9 +5523,14 @@ window.EXAM_CUSTOM_LANGS = [];
         practiceTypes: ["single", "judge", "debug", "program"],
         practiceScope: "standard"
       };
-      const saved = safeRead(getLangStorageKey(STORAGE_KEYS.prefs, langId), null);
-      if (!saved || typeof saved !== "object") return defaults;
-      return Object.assign(defaults, saved);
+      const saved = safeRead(getLangStorageKey(STORAGE_KEYS.prefs, targetLang), null);
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaults;
+      const merged = Object.assign(defaults, saved);
+      if (!Array.isArray(merged.papers)) merged.papers = langPapers.length ? [langPapers[0]] : [];
+      if (!Array.isArray(merged.practiceTypes) || !merged.practiceTypes.length) {
+        merged.practiceTypes = ["single", "judge", "debug", "program"];
+      }
+      return merged;
     },
     savePrefs(prefs, langId) {
       safeWrite(getLangStorageKey(STORAGE_KEYS.prefs, langId), prefs);
@@ -5418,6 +5602,19 @@ window.EXAM_CUSTOM_LANGS = [];
     Store.saveHistoryRecord(record);
     Store.saveActiveSession(null);
     return record;
+  }
+
+  function pruneActiveSessionForCurrentLang() {
+    const sess = Store.getActiveSession(currentLangId);
+    if (!sess || !Array.isArray(sess.items)) return;
+    const kept = sess.items.filter(it => it && BANK_MAP.has(it.qid));
+    if (kept.length === 0) {
+      Store.saveActiveSession(null, currentLangId);
+    } else if (kept.length !== sess.items.length) {
+      sess.items = kept;
+      sess.currentIndex = Math.max(0, Math.min(kept.length - 1, Number(sess.currentIndex) || 0));
+      Store.saveActiveSession(sess, currentLangId);
+    }
   }
 
   /* =========================================================
@@ -5530,6 +5727,7 @@ window.EXAM_CUSTOM_LANGS = [];
       }
       writeCustomBankState(st);
       rebuildBank();
+      pruneActiveSessionForCurrentLang();
       return { ok: true };
     },
     saveQuestion(rawQ, editingOldId) {
@@ -5581,6 +5779,7 @@ window.EXAM_CUSTOM_LANGS = [];
       }
       writeCustomBankState(st);
       rebuildBank();
+      pruneActiveSessionForCurrentLang();
       return { ok: true };
     },
     restoreDeletedBuiltin(qid) {
@@ -5600,6 +5799,7 @@ window.EXAM_CUSTOM_LANGS = [];
     resetCustomChanges() {
       safeWrite(getCustomBankKeyForLang(currentLangId), null);
       rebuildBank();
+      pruneActiveSessionForCurrentLang();
       return { ok: true };
     },
     extractRawArray(parsed) {
@@ -5733,7 +5933,7 @@ window.EXAM_CUSTOM_LANGS = [];
       }
 
       if (!writeCustomBankState(st)) {
-        return { ok: false, error: "导入题量过大超出浏览器 localStorage 配额，请使用本地 Python 自动化脚本 --inject 直接注入 HTML！" };
+        return { ok: false, error: "导入题量过大超出浏览器 localStorage 配额，建议分批导入或先点击「一键打包另存为新 HTML」固化现有题库！" };
       }
       rebuildBank();
       return {
@@ -5929,30 +6129,51 @@ window.EXAM_CUSTOM_LANGS = [];
      ========================================================= */
   const BackupManager = {
     exportAllBackup() {
+      // 同时包含本地自定义语言与打包版中固化的自定义语言，保证打包版与原版间无损迁移
+      const exportedCustomLangs = LANGUAGES.filter(l => !l.builtin).map(l => ({
+        id: l.id,
+        name: l.name,
+        short: l.short,
+        ext: l.ext,
+        highlighter: l.highlighter,
+        accent: l.accent,
+        defaultPaper: l.defaultPaper
+      }));
       const payload = {
         format: "practice_system_backup_v1",
         exportedAt: Date.now(),
         buildId: BUILD_ID,
         currentLang: currentLangId,
-        customLangs: readLocalCustomLangs(),
+        customLangs: exportedCustomLangs,
         languages: {}
       };
+      const isPackedBuild = BUILD_ID !== "builtin-v1";
       for (const lang of LANGUAGES) {
         const customBank = readCustomBankState(lang.id);
+        const comp = computeBankForLang(lang.id);
+        // 打包版中非 C 语言固化题库或 C 语言打包改动也一并导出，确保跨原版/打包版恢复不丢题
+        let effectiveCustomBank = customBank;
+        if (isPackedBuild && comp.list.length > 0) {
+          effectiveCustomBank = {
+            added: cloneData(comp.list),
+            deletedIds: customBank.deletedIds.slice(),
+            extraPapers: Array.from(new Set([...customBank.extraPapers, ...comp.managedPapers]))
+          };
+        }
         const wrong = Store.getWrongBook(lang.id);
         const fav = Store.getFavorites(lang.id);
         const history = Store.getHistory(lang.id);
         const prefs = safeRead(getLangStorageKey(STORAGE_KEYS.prefs, lang.id), null);
         const hasAny =
-          customBank.added.length > 0 ||
-          customBank.deletedIds.length > 0 ||
-          customBank.extraPapers.length > 0 ||
+          effectiveCustomBank.added.length > 0 ||
+          effectiveCustomBank.deletedIds.length > 0 ||
+          effectiveCustomBank.extraPapers.length > 0 ||
           Object.keys(wrong).length > 0 ||
           Object.keys(fav).length > 0 ||
           history.length > 0 ||
           Boolean(prefs);
         if (hasAny) {
-          payload.languages[lang.id] = { customBank, wrong, fav, history, prefs };
+          payload.languages[lang.id] = { customBank: effectiveCustomBank, wrong, fav, history, prefs };
         }
       }
       return JSON.stringify(payload, null, 2);
@@ -5968,9 +6189,10 @@ window.EXAM_CUSTOM_LANGS = [];
           return { ok: false, error: `备份 JSON 格式无效：${err.message}` };
         }
       }
-      if (!data || typeof data !== "object" || data.format !== "practice_system_backup_v1" || !data.languages || typeof data.languages !== "object") {
+      if (!data || typeof data !== "object" || data.format !== "practice_system_backup_v1" || !data.languages || typeof data.languages !== "object" || Array.isArray(data.languages)) {
         return { ok: false, error: "不是有效的「练习系统」全量备份文件（缺少 format: practice_system_backup_v1）" };
       }
+      let storageFailed = false;
       if (Array.isArray(data.customLangs)) {
         const existing = readLocalCustomLangs();
         const map = new Map(existing.map(l => [l.id, l]));
@@ -5980,7 +6202,7 @@ window.EXAM_CUSTOM_LANGS = [];
             map.set(clean.id, clean);
           }
         }
-        writeLocalCustomLangs(Array.from(map.values()));
+        if (!writeLocalCustomLangs(Array.from(map.values()))) storageFailed = true;
         rebuildLanguages();
       }
       let restoredLangs = 0;
@@ -5989,31 +6211,78 @@ window.EXAM_CUSTOM_LANGS = [];
       Object.keys(data.languages).forEach(lid => {
         if (!LANGUAGES.some(l => l.id === lid)) return;
         const entry = data.languages[lid];
-        if (!entry || typeof entry !== "object") return;
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
         restoredLangs += 1;
-        if (entry.customBank && typeof entry.customBank === "object") {
-          writeCustomBankState(entry.customBank, lid);
-          restoredCustomQ += Array.isArray(entry.customBank.added) ? entry.customBank.added.length : 0;
+        if (entry.customBank && typeof entry.customBank === "object" && !Array.isArray(entry.customBank)) {
+          const bMap = getBuiltinMapForLang(lid);
+          const rawAdded = Array.isArray(entry.customBank.added) ? entry.customBank.added : [];
+          const cleanAdded = [];
+          const tempPool = Array.from(bMap.values());
+          for (const item of rawAdded) {
+            const norm = normalizeQuestion(item, { dedupPool: tempPool });
+            if (!norm.ok) continue;
+            const q = norm.question;
+            // 若与目标环境内置原题完全一致，跳过冗余存储，节省 localStorage 空间
+            const bOrig = bMap.get(q.id);
+            if (bOrig && JSON.stringify(bOrig) === JSON.stringify(q)) continue;
+            cleanAdded.push(q);
+            tempPool.push(q);
+          }
+          const cleanDeleted = Array.isArray(entry.customBank.deletedIds)
+            ? entry.customBank.deletedIds.filter(x => typeof x === "string" && x.trim())
+            : [];
+          const cleanExtraPapers = Array.isArray(entry.customBank.extraPapers)
+            ? entry.customBank.extraPapers.filter(x => typeof x === "string" && x.trim()).map(x => x.trim())
+            : [];
+          if (!writeCustomBankState({ added: cleanAdded, deletedIds: cleanDeleted, extraPapers: cleanExtraPapers }, lid)) {
+            storageFailed = true;
+          }
+          restoredCustomQ += cleanAdded.length;
         }
         if (entry.wrong && typeof entry.wrong === "object" && !Array.isArray(entry.wrong)) {
-          safeWrite(getLangStorageKey(STORAGE_KEYS.wrong, lid), entry.wrong);
+          const cleanWrong = {};
+          for (const k of Object.keys(entry.wrong)) {
+            const w = entry.wrong[k];
+            if (w && typeof w === "object" && typeof w.qid === "string" && w.qid) cleanWrong[k] = w;
+          }
+          if (!safeWrite(getLangStorageKey(STORAGE_KEYS.wrong, lid), cleanWrong)) storageFailed = true;
         }
         if (entry.fav && typeof entry.fav === "object" && !Array.isArray(entry.fav)) {
-          safeWrite(getLangStorageKey(STORAGE_KEYS.fav, lid), entry.fav);
+          const cleanFav = {};
+          for (const k of Object.keys(entry.fav)) {
+            const fv = entry.fav[k];
+            if (fv && typeof fv === "object" && typeof fv.qid === "string" && fv.qid) cleanFav[k] = fv;
+          }
+          if (!safeWrite(getLangStorageKey(STORAGE_KEYS.fav, lid), cleanFav)) storageFailed = true;
         }
         if (Array.isArray(entry.history)) {
-          safeWrite(getLangStorageKey(STORAGE_KEYS.history, lid), entry.history.slice(0, 100));
-          restoredHistory += entry.history.length;
+          const cleanHistory = entry.history
+            .filter(r => r && typeof r === "object" && Array.isArray(r.items))
+            .slice(0, 100)
+            .map(r => Object.assign({}, r, {
+              answers: (r.answers && typeof r.answers === "object") ? r.answers : {},
+              selfScores: (r.selfScores && typeof r.selfScores === "object") ? r.selfScores : {},
+              flags: (r.flags && typeof r.flags === "object") ? r.flags : {}
+            }));
+          if (!safeWrite(getLangStorageKey(STORAGE_KEYS.history, lid), cleanHistory)) storageFailed = true;
+          restoredHistory += cleanHistory.length;
         }
-        if (entry.prefs && typeof entry.prefs === "object") {
-          safeWrite(getLangStorageKey(STORAGE_KEYS.prefs, lid), entry.prefs);
+        if (entry.prefs && typeof entry.prefs === "object" && !Array.isArray(entry.prefs)) {
+          const cleanPrefs = Object.assign({}, entry.prefs);
+          if (!Array.isArray(cleanPrefs.papers)) delete cleanPrefs.papers;
+          if (!Array.isArray(cleanPrefs.practiceTypes)) delete cleanPrefs.practiceTypes;
+          if (!safeWrite(getLangStorageKey(STORAGE_KEYS.prefs, lid), cleanPrefs)) storageFailed = true;
         }
       });
       if (typeof data.currentLang === "string" && LANGUAGES.some(l => l.id === data.currentLang)) {
         currentLangId = data.currentLang;
-        safeWrite(STORAGE_KEYS.currentLang, currentLangId);
+        safeWrite(CURRENT_LANG_STORAGE_KEY, currentLangId);
       }
       rebuildBank();
+      pruneActiveSessionForCurrentLang();
+      if (storageFailed) {
+        return { ok: false, error: "浏览器 localStorage 存储空间不足，部分备份数据未能写入，建议先清理旧历史或使用独立 HTML 打包" };
+      }
       return { ok: true, restoredLangs, restoredCustomQ, restoredHistory };
     }
   };
@@ -6246,7 +6515,12 @@ window.EXAM_CUSTOM_LANGS = [];
 
   var DEDUP_SPACE_RE = /[\s\u3000]+/g;
   var DEDUP_PUNCT_RE = /[（）()，,。.;；:："'‘’“”【】\[\]《》<>、？?！!]/g;
-  var PROGRAM_BLOCK_RE = /(\/\*+\s*Program\s*\*+\/[ \t]*\r?\n)([\s\S]*?)([ \t]*\/\*+\s*End\s*\*+\/)/i;
+  var PROGRAM_BLOCK_PATTERNS = [
+    /(\/\*+\s*Program\s*\*+\/[ \t]*\r?\n)([\s\S]*?)([ \t]*\/\*+\s*End\s*\*+\/)/i,
+    /(#[ \t]*[-*=]*\s*Program\s*[-*=]*[ \t]*\r?\n)([\s\S]*?)([ \t]*#[ \t]*[-*=]*\s*End\s*[-*=]*)/i,
+    /(\/\/[ \t]*[-*=]*\s*Program\s*[-*=]*[ \t]*\r?\n)([\s\S]*?)([ \t]*\/\/[ \t]*[-*=]*\s*End\s*[-*=]*)/i
+  ];
+  var PROGRAM_BLOCK_RE = PROGRAM_BLOCK_PATTERNS[0];
   var SINGLE_ANS_PREFIX_RE = /^(?:【?\s*(?:参考|标准|正确)?答案\s*】?|answer|ans|选项|选)\s*[：:=is\s]*/i;
 
   function normTextForDedup(text) {
@@ -6307,11 +6581,23 @@ window.EXAM_CUSTOM_LANGS = [];
     var core = String(coreCode || "").replace(/\r\n/g, "\n");
     if (!tpl.trim()) return core;
     if (!core.trim()) return tpl;
-    if (PROGRAM_BLOCK_RE.test(tpl)) {
-      var body = core.charAt(core.length - 1) === "\n" ? core : core + "\n";
-      return tpl.replace(PROGRAM_BLOCK_RE, function (m, g1, g2, g3) { return g1 + body + g3; });
+    for (var pi = 0; pi < PROGRAM_BLOCK_PATTERNS.length; pi++) {
+      var re = PROGRAM_BLOCK_PATTERNS[pi];
+      if (re.test(tpl)) {
+        var body = core.charAt(core.length - 1) === "\n" ? core : core + "\n";
+        return tpl.replace(re, function (m, g1, g2, g3) { return g1 + body + g3; });
+      }
     }
     return tpl.replace(/\s+$/, "") + "\n" + core;
+  }
+
+  function extractCoreFromProgramBlock(fullCode) {
+    var src = String(fullCode || "").replace(/\r\n/g, "\n");
+    for (var pi = 0; pi < PROGRAM_BLOCK_PATTERNS.length; pi++) {
+      var m = PROGRAM_BLOCK_PATTERNS[pi].exec(src);
+      if (m && m[2] && m[2].trim()) return stripNewlines(m[2]);
+    }
+    return "";
   }
 
   function fpMapHas(map, key) {
@@ -6570,10 +6856,15 @@ window.EXAM_CUSTOM_LANGS = [];
   var RE_SUBJECTIVE_ANS_START = /^\s*【?\s*(?:参考答案|标准答案|修正后完整代码|完整参考代码|参考代码|核心(?:参考)?代码|函数体代码|答案与解析|解析|综合说明|思路解析)\s*】?\s*[：:]?/;
   var RE_DEBUG_CODE_HEADER = /^(?:修正后完整代码|修正后代码|完整参考代码|参考代码)/;
   var RE_DEBUG_INLINE_FIX = /^(?:错误\s*\d+|第\s*\d+\s*处|原(?:错误行)?)[：:]\s*(.+?)\s*(?:改为|修改为|->|=>)[：:]?\s*(.+?)(?:\s*(?:原因|解析)[：:]\s*(.+))?$/;
-  var RE_PROGRAM_CORE_HEADER = /^(?:填入\s*\/\*+.*Program|核心(?:参考)?代码|函数体代码)/i;
+  var RE_PROGRAM_CORE_HEADER = /^(?:填入\s*(?:\/\*+|\/\/|#).*Program|核心(?:参考)?代码|函数体代码)/i;
   var RE_PROGRAM_FULL_HEADER = /^(?:完整(?:参考)?代码|完整程序|参考完整代码)/;
   var RE_PROGRAM_Q_HEADER = /^(?:程序设计|编程)\s*第\s*\d+\s*题/;
-  var RE_PROGRAM_BLOCK_SEARCH = /\/\*+\s*Program\s*\*+\/[ \t]*\n([\s\S]*?)\n[ \t]*\/\*+\s*End\s*\*+\//i;
+  var RE_PROGRAM_BLOCK_SEARCH = /(?:\/\*+\s*Program\s*\*+\/|(?:\/\/|#)[ \t]*[-*=]*\s*Program\s*[-*=]*)[ \t]*\n([\s\S]*?)\n[ \t]*(?:\/\*+\s*End\s*\*+\/|(?:\/\/|#)[ \t]*[-*=]*\s*End\s*[-*=]*)/i;
+  var RE_STRONG_CODE_LINE_START = /^(?:#\s*include\b|using\s+namespace\b|def\s+[A-Za-z_]\w*\s*\(|class\s+[A-Za-z_]\w*[\s(:{]|(?:public|private|protected)\s+(?:static\s+)?(?:class|void|int|String|double|boolean)\b|function\s+[A-Za-z_$]\w*\s*\(|import\s+[A-Za-z_][\w.]*|from\s+[A-Za-z_][\w.]*\s+import\b|(?:int|void|double|float|char)\s+main\s*\()/;
+
+  function isStrongFullCodeStart(s) {
+    return RE_STRONG_CODE_LINE_START.test(s) && countMatches(/[\u4e00-\u9fff]/g, s) <= 2;
+  }
   var RE_COMPACT_RANGE = /(\d{1,3})\s*[-~–—]\s*(\d{1,3})\s*[：:.\s]*([A-Da-d√×✓✗对错TFtf]{2,20})/;
   var RE_COMPACT_RANGE_ANCHOR = /^\d{1,3}\s*[-~–—]\s*\d{1,3}/;
   var RE_COMPACT_PAIR = /(?:^|[\s,，;；])(\d{1,3})\s*[.．、:：)]\s*([A-Da-d]|√|×|✓|✗|对|错|正确|错误|T|F)(?=$|[\s,，;；])/;
@@ -6666,7 +6957,7 @@ window.EXAM_CUSTOM_LANGS = [];
     for (var j = 0; j < nonEmpty.length; j++) {
       var ln = nonEmpty[j];
       if (j === 0) {
-        if (ln.trim().indexOf("#include") === 0 && countMatches(/[\u4e00-\u9fff]/g, ln) === 0) {
+        if ((ln.trim().indexOf("#include") === 0 || isStrongFullCodeStart(ln.trim())) && countMatches(/[\u4e00-\u9fff]/g, ln) === 0) {
           codeStartIdx = 0;
           break;
         }
@@ -7078,14 +7369,14 @@ window.EXAM_CUSTOM_LANGS = [];
       } else if (mode === "table") {
         tableBuf.push(s);
       } else if (mode === "exp") {
-        if (looksLikeCCodeLine(s) && s.indexOf("#include") === 0) {
+        if (looksLikeCCodeLine(s) && (s.indexOf("#include") === 0 || isStrongFullCodeStart(s))) {
           mode = "code";
           refCodeLines.push(rstrip(rawLn));
         } else {
           expLines.push(s);
         }
       } else {
-        if (s.indexOf("#include") === 0 || looksLikeCCodeLine(s)) {
+        if (s.indexOf("#include") === 0 || isStrongFullCodeStart(s) || looksLikeCCodeLine(s)) {
           mode = "code";
           refCodeLines.push(rstrip(rawLn));
         } else {
@@ -7123,15 +7414,15 @@ window.EXAM_CUSTOM_LANGS = [];
       }
       if (matchAtStart(RE_PROGRAM_Q_HEADER, s)) continue;
       if (mode === "core") {
-        if (s.indexOf("#include") === 0) { mode = "full"; fullLines.push(rstrip(rawLn)); }
+        if (s.indexOf("#include") === 0 || isStrongFullCodeStart(s)) { mode = "full"; fullLines.push(rstrip(rawLn)); }
         else coreLines.push(rstrip(rawLn));
       } else if (mode === "full") {
         fullLines.push(rstrip(rawLn));
       } else if (mode === "exp") {
-        if (s.indexOf("#include") === 0) { mode = "full"; fullLines.push(rstrip(rawLn)); }
+        if (s.indexOf("#include") === 0 || isStrongFullCodeStart(s)) { mode = "full"; fullLines.push(rstrip(rawLn)); }
         else expLines.push(s);
       } else {
-        if (s.indexOf("#include") === 0) { mode = "full"; fullLines.push(rstrip(rawLn)); }
+        if (s.indexOf("#include") === 0 || isStrongFullCodeStart(s)) { mode = "full"; fullLines.push(rstrip(rawLn)); }
         else if (looksLikeCCodeLine(s)) { mode = "core"; coreLines.push(rstrip(rawLn)); }
         else expLines.push(s);
       }
@@ -7143,8 +7434,8 @@ window.EXAM_CUSTOM_LANGS = [];
       refFull = cleanOcrCCode(refFull);
     }
     if (refFull && !refCore) {
-      var mBlk = RE_PROGRAM_BLOCK_SEARCH.exec(refFull);
-      if (mBlk && mBlk[1].trim()) refCore = stripNewlines(mBlk[1]);
+      var extractedCore = extractCoreFromProgramBlock(refFull);
+      if (extractedCore) refCore = extractedCore;
       else refCore = refFull;
     } else if (refCore && !refFull && templateCode.trim()) {
       refFull = injectCoreIntoTemplate(templateCode, refCore);
@@ -10248,13 +10539,14 @@ window.EXAM_CUSTOM_LANGS = [];
     }
   }
 
-  function performLanguageSwitch(targetLangId) {
-    if (!setCurrentLang(targetLangId)) return false;
+  function resetUiStateForCurrentLang(opts) {
+    const cfg = opts || {};
+    docImportRunToken += 1;
     stopTimer();
     AppState.session = null;
     AppState.activeRecord = null;
     AppState.langMenuOpen = false;
-    AppState.modal = null;
+    if (!cfg.keepModal) AppState.modal = null;
     AppState.prefs = Store.getPrefs();
     AppState.resultFilter = "all";
     AppState.resultProgMode = {};
@@ -10297,6 +10589,11 @@ window.EXAM_CUSTOM_LANGS = [];
     syncValidSelections();
     render();
     if (AppState.cheatsheetOpen) renderCheatsheetDrawer();
+  }
+
+  function performLanguageSwitch(targetLangId) {
+    if (!setCurrentLang(targetLangId)) return false;
+    resetUiStateForCurrentLang();
     const lang = getCurrentLang();
     showToast(`已切换到「${lang.name}」题库（${PAPERS.length} 套 · ${BANK.length} 题）`, "ok");
     return true;
@@ -11275,20 +11572,36 @@ window.EXAM_CUSTOM_LANGS = [];
     roundRectPath(ctx, 24, 24, 34, 34, 9);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    const logoFontSize = (lang.short || "C;").length >= 3 ? 11.5 : 14.5;
-    ctx.font = `800 ${logoFontSize}px Consolas, "Courier New", monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(lang.short || "C;", 41, 41);
+    const shortTxt = String(lang.short || "C;");
+    const hasWideChars = /[^\x00-\x7f]/.test(shortTxt);
+    if (hasWideChars && shortTxt.length >= 3) {
+      // 3~4 字中文短标自动双行居中印章排布，避免超出 34px 徽标方框
+      const splitAt = Math.ceil(shortTxt.length / 2);
+      const line1 = shortTxt.slice(0, splitAt);
+      const line2 = shortTxt.slice(splitAt);
+      ctx.font = '800 10.5px "Microsoft YaHei", Consolas, sans-serif';
+      ctx.fillText(line1, 41, 35, 30);
+      ctx.fillText(line2, 41, 47, 30);
+    } else {
+      let fSize = shortTxt.length >= 3 ? 11.5 : 14.5;
+      while (fSize > 8.5) {
+        ctx.font = `800 ${fSize}px Consolas, "Microsoft YaHei", monospace`;
+        if (ctx.measureText(shortTxt).width <= 28) break;
+        fSize -= 0.5;
+      }
+      ctx.fillText(shortTxt, 41, 41, 29);
+    }
 
     ctx.textAlign = "left";
     ctx.fillStyle = textPrimary;
     ctx.font = '700 15px "Microsoft YaHei", sans-serif';
-    ctx.fillText(`练习系统 · ${lang.name} 成绩单`, 68, 34);
+    ctx.fillText(`练习系统 · ${lang.name} 成绩单`, 68, 34, W - 92);
     ctx.fillStyle = textMuted;
     ctx.font = '500 11.5px "Microsoft YaHei", sans-serif';
     const titleStr = String(rec.title || "模拟考试").slice(0, 22);
-    ctx.fillText(`${getModeLabel(rec.mode)} · ${titleStr}`, 68, 52);
+    ctx.fillText(`${getModeLabel(rec.mode)} · ${titleStr}`, 68, 52, W - 92);
 
     // 得分圆环
     const cx = W / 2, cy = 164, rad = 64;
@@ -11485,12 +11798,16 @@ window.EXAM_CUSTOM_LANGS = [];
       `;
     }
 
+    const shortStr = String(lang.short || "C;");
+    const brandLogoFont = (/[^\x00-\x7f]/.test(shortStr) && shortStr.length >= 3)
+      ? "10px"
+      : (shortStr.length >= 3 ? "12px" : "15px");
     const header = document.getElementById("topbar");
     header.innerHTML = `
       <div class="topbar-inner">
         <div class="topbar-brand-group">
           <button type="button" class="brand" data-nav="home">
-            <span class="brand-logo" style="background:${escapeHtml(lang.accent)};font-size:${(lang.short || "").length >= 3 ? "12px" : "15px"};">${escapeHtml(lang.short)}</span>
+            <span class="brand-logo" style="background:${escapeHtml(lang.accent)};font-size:${brandLogoFont};">${escapeHtml(shortStr)}</span>
             <span>
               <span class="brand-title">练习系统</span>
               <span class="brand-sub">${escapeHtml(lang.name)} · ${PAPERS.length} 套 · ${BANK.length} 题 · 离线版</span>
@@ -11498,9 +11815,9 @@ window.EXAM_CUSTOM_LANGS = [];
           </button>
 
           <div class="lang-switcher-wrap">
-            <button type="button" class="lang-trigger ${AppState.langMenuOpen ? "open" : ""}" id="lang-switcher-btn" data-action="toggle-lang-menu" aria-haspopup="menu" aria-expanded="${AppState.langMenuOpen ? "true" : "false"}" title="手动切换编程语言（各语言题库与记录独立隔离）">
-              <span class="lang-pill-icon" style="background:${escapeHtml(lang.accent)};">${escapeHtml(lang.short)}</span>
-              <span>${escapeHtml(lang.name)}</span>
+            <button type="button" class="lang-trigger ${AppState.langMenuOpen ? "open" : ""}" id="lang-switcher-btn" data-action="toggle-lang-menu" aria-haspopup="menu" aria-expanded="${AppState.langMenuOpen ? "true" : "false"}" title="当前语言：${escapeHtml(lang.name)}（点击手动切换，各语言题库与记录独立隔离）">
+              <span class="lang-pill-icon" style="background:${escapeHtml(lang.accent)};">${escapeHtml(shortStr)}</span>
+              <span class="lang-trigger-name">${escapeHtml(lang.name)}</span>
               <span class="lang-caret">▾</span>
             </button>
             ${langDropdownHtml}
@@ -11570,7 +11887,7 @@ window.EXAM_CUSTOM_LANGS = [];
           </div>
 
           <div class="card empty-lang-hero">
-            <div class="empty-lang-icon" style="background:${escapeHtml(lang.accent)};">${escapeHtml(lang.short)}</div>
+            <div class="empty-lang-icon" style="background:${escapeHtml(lang.accent)};font-size:${(/[^\x00-\x7f]/.test(String(lang.short || "")) && String(lang.short || "").length >= 3) ? "16px" : "22px"};">${escapeHtml(lang.short)}</div>
             <h2 class="empty-lang-title">当前「${escapeHtml(lang.name)}」题库为空</h2>
             <div class="empty-lang-desc">
               你已切换到独立的 <strong>${escapeHtml(lang.name)}</strong> 练习空间，本系统不为新增语言预填示例题库，所有题目、错题本、收藏夹与成绩历史均与其他编程语言完全分离。有需要时可随时手动录入或批量导入自己的题库文档！
@@ -12345,11 +12662,16 @@ window.EXAM_CUSTOM_LANGS = [];
       s.items.forEach((item, idx) => {
         if (item.type !== lastType) {
           lastType = item.type;
-          const cnt = s.items.filter(x => x.type === item.type).length;
+          const groupItems = s.items.filter(x => x.type === item.type);
+          const cnt = groupItems.length;
+          const firstSc = groupItems[0] ? groupItems[0].score : TYPE_META[item.type].score;
+          const sameSc = groupItems.every(x => x.score === firstSc);
+          const groupSum = Math.round(groupItems.reduce((acc, x) => acc + (Number(x.score) || 0), 0) * 10) / 10;
+          const scTxt = sameSc ? `每题 ${firstSc} 分` : `共 ${groupSum} 分`;
           parts.push(`
             <div class="section-divider">
               <span>${TYPE_META[item.type].name}</span>
-              <span class="badge badge-muted">共 ${cnt} 题 · 每题 ${TYPE_META[item.type].score} 分</span>
+              <span class="badge badge-muted">共 ${cnt} 题 · ${scTxt}</span>
             </div>
           `);
         }
@@ -12618,9 +12940,13 @@ window.EXAM_CUSTOM_LANGS = [];
       statusBadge = hasScore
         ? `<span class="badge badge-purple">${autoScored ? "自动判定" : "自评"} ${sc} / ${item.score} 分</span>`
         : `<span class="badge badge-warn">待自评（满分 ${item.score} 分）</span>`;
+      const curHl = getCurrentLang().highlighter || "plain";
+      const unansweredNote = curHl === "python"
+        ? "# 本题未修改/未作答（保留原题模板）\n"
+        : (curHl === "c" ? "/* 本题未修改/未作答（保留原题模板） */\n" : "// 本题未修改/未作答（保留原题模板）\n");
       const userCode = (typeof userAns === "string" && userAns.trim())
         ? userAns
-        : "/* 本题未修改/未作答（保留原题模板） */\n" + q.code;
+        : unansweredNote + q.code;
       const pMode = AppState.resultProgMode[item.itemId] || "full";
       const refCode = item.type === "debug"
         ? q.refCode
@@ -12643,7 +12969,7 @@ window.EXAM_CUSTOM_LANGS = [];
             </button>
           </div>
           <div class="analysis-text">${escapeHtml(q.explanation)}</div>
-          ${autoScored ? `<div class="analysis-text" style="margin-top:8px;color:var(--text-muted);"><strong>自动评分：</strong>已按统一规范化规则忽略空格、换行、缩进和注释后与参考代码一致，自动记满分；如不认可可在下方手动改分。</div>` : ""}
+          ${autoScored ? `<div class="analysis-text" style="margin-top:8px;color:var(--text-muted);"><strong>自动评分：</strong>${curHl === "python" ? "已按 Python 缩进与规范化规则忽略注释及行内多余空白后与参考代码一致，自动记满分；如不认可可在下方手动改分。" : "已按统一规范化规则忽略空格、换行、缩进和注释后与参考代码一致，自动记满分；如不认可可在下方手动改分。"}</div>` : ""}
           ${renderSelfGradeBarHtml(item, sc, "result", autoScored)}
         </div>
       `;
@@ -13360,6 +13686,8 @@ window.EXAM_CUSTOM_LANGS = [];
       `;
     } else if (f.type === "debug") {
       const fixes = Array.isArray(f.fixes) && f.fixes.length ? f.fixes : [{ wrong: "", right: "", reason: "" }];
+      const fixPhWrong = lang.highlighter === "python" ? "for i in range(1, n):" : lang.highlighter === "cpp" ? "cin << a << b;" : lang.highlighter === "java" ? 'if (a == "hi")' : lang.highlighter === "js" ? "for (let i = 1; i < n; i++)" : 'scanf("%d",score);';
+      const fixPhRight = lang.highlighter === "python" ? "for i in range(1, n + 1):" : lang.highlighter === "cpp" ? "cin >> a >> b;" : lang.highlighter === "java" ? 'if (a.equals("hi"))' : lang.highlighter === "js" ? "for (let i = 1; i <= n; i++)" : 'scanf("%d",&score);';
       typeSpecificHtml = `
         <div class="form-field">
           <div class="form-label">
@@ -13369,8 +13697,8 @@ window.EXAM_CUSTOM_LANGS = [];
           <div class="bank-fix-list">
             ${fixes.map((fx, idx) => `
               <div class="bank-fix-row" data-fix-idx="${idx}">
-                <input type="text" class="form-input" style="font-family:var(--font-code);font-size:12.5px;" data-fix-field="wrong" placeholder="原错误行，如 scanf(&quot;%d&quot;,score);" value="${escapeHtml(fx.wrong || "")}">
-                <input type="text" class="form-input" style="font-family:var(--font-code);font-size:12.5px;" data-fix-field="right" placeholder="修改为，如 scanf(&quot;%d&quot;,&amp;score);" value="${escapeHtml(fx.right || "")}">
+                <input type="text" class="form-input" style="font-family:var(--font-code);font-size:12.5px;" data-fix-field="wrong" placeholder="原错误行，如 ${escapeHtml(fixPhWrong)}" value="${escapeHtml(fx.wrong || "")}">
+                <input type="text" class="form-input" style="font-family:var(--font-code);font-size:12.5px;" data-fix-field="right" placeholder="修改为，如 ${escapeHtml(fixPhRight)}" value="${escapeHtml(fx.right || "")}">
                 <input type="text" class="form-input" data-fix-field="reason" placeholder="错误原因与解析" value="${escapeHtml(fx.reason || "")}">
                 <button type="button" class="btn btn-sm btn-ghost" data-action="bf-del-fix" data-idx="${idx}" title="删除此行" ${fixes.length <= 1 ? "disabled" : ""}>✕</button>
               </div>
@@ -13460,7 +13788,7 @@ window.EXAM_CUSTOM_LANGS = [];
 
         <div class="form-field">
           <div class="form-label"><span>题干描述 (stem) *</span></div>
-          <textarea class="form-textarea" id="bf-stem" data-bf-field="stem" placeholder="输入题目文字描述，例如：以下关于指针的说法正确的是（ ）。">${escapeHtml(f.stem || "")}</textarea>
+          <textarea class="form-textarea" id="bf-stem" data-bf-field="stem" placeholder="输入 ${escapeHtml(lang.name)} 题目文字描述，例如：以下关于该语法的说法正确的是（ ）。">${escapeHtml(f.stem || "")}</textarea>
         </div>
 
         <div class="form-field">
@@ -13550,7 +13878,7 @@ window.EXAM_CUSTOM_LANGS = [];
               <span>强制归入指定试卷编号（选填）</span>
               <span class="form-hint">留空则沿用 JSON 内自带的 paper</span>
             </div>
-            <input type="text" class="form-input" id="bank-import-override-paper" placeholder="例如 3375 或 期末冲刺卷（留空不覆写）" value="${escapeHtml(b.importOverridePaper || "")}">
+            <input type="text" class="form-input" id="bank-import-override-paper" placeholder="例如 ${escapeHtml(getCurrentLang().defaultPaper || "custom-01")} 或 期末冲刺卷（留空不覆写）" value="${escapeHtml(b.importOverridePaper || "")}">
           </div>
 
           <div class="form-field">
@@ -13568,7 +13896,7 @@ window.EXAM_CUSTOM_LANGS = [];
             <span>粘贴 JSON 数据</span>
             <span class="form-hint">可直接粘贴自动化脚本输出的 JSON 或 AI 生成的题库数组</span>
           </div>
-          <textarea class="form-textarea form-codearea" id="bank-import-textarea" style="min-height:220px;" placeholder='[\n  {\n    "paper": "3375",\n    "type": "single",\n    "stem": "题干...",\n    "options": { "A": "...", "B": "...", "C": "...", "D": "..." },\n    "answer": "A",\n    "explanation": "解析..."\n  }\n]'>${escapeHtml(b.importText || "")}</textarea>
+          <textarea class="form-textarea form-codearea" id="bank-import-textarea" style="min-height:220px;" placeholder='[\n  {\n    "paper": "${escapeHtml(getCurrentLang().defaultPaper || "custom-01")}",\n    "type": "single",\n    "stem": "题干...",\n    "options": { "A": "...", "B": "...", "C": "...", "D": "..." },\n    "answer": "A",\n    "explanation": "解析..."\n  }\n]'>${escapeHtml(b.importText || "")}</textarea>
         </div>
 
         <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
@@ -13876,13 +14204,14 @@ window.EXAM_CUSTOM_LANGS = [];
         </div>
       `;
     } else if (type === "clear_history") {
+      const lang = getCurrentLang();
       html = `
         <div class="modal-head">
-          <div class="modal-title">清空全部历史考试记录？</div>
+          <div class="modal-title">清空「${escapeHtml(lang.name)}」全部历史考试记录？</div>
           <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button>
         </div>
         <div style="font-size:14px;color:var(--text-secondary);">
-          此操作仅清除历史成绩与旧卷回看记录，不会清空你的错题本与收藏夹。清空后无法撤销。
+          此操作仅清除当前语言「<strong>${escapeHtml(lang.name)}</strong>」的历史成绩与旧卷回看记录，不影响其他语言，也不会清空错题本与收藏夹。清空后无法撤销。
         </div>
         <div class="modal-foot">
           <button type="button" class="btn" data-action="close-modal">取消</button>
@@ -13890,13 +14219,14 @@ window.EXAM_CUSTOM_LANGS = [];
         </div>
       `;
     } else if (type === "reset_custom_bank") {
+      const lang = getCurrentLang();
       html = `
         <div class="modal-head">
-          <div class="modal-title">重置浏览器中的本地题库扩展？</div>
+          <div class="modal-title">重置「${escapeHtml(lang.name)}」本地题库扩展？</div>
           <button type="button" class="btn btn-sm btn-ghost" data-action="close-modal">✕</button>
         </div>
         <div style="font-size:14px;color:var(--text-secondary);">
-          此操作将清空当前浏览器 localStorage 里保存的自建题目、修改与新建试卷，恢复为本 HTML 文件内置的原始题库（若需保留请先「导出 JSON」或「一键打包另存为新 HTML」）。
+          此操作仅清空当前语言「<strong>${escapeHtml(lang.name)}</strong>」在浏览器 localStorage 中保存的自建题目、修改与新建试卷，恢复为本 HTML 内置状态（不影响其他编程语言；若需保留请先「导出 JSON」或「一键打包另存为新 HTML」）。
         </div>
         <div class="modal-foot">
           <button type="button" class="btn" data-action="close-modal">取消</button>
@@ -14002,7 +14332,7 @@ window.EXAM_CUSTOM_LANGS = [];
                 <div>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <strong style="font-size:14px;">${escapeHtml(st.lang.name)}</strong>
-                    <span class="badge ${st.lang.builtin ? "badge-muted" : "badge-purple"}">${st.lang.builtin ? "内置预设" : "自定义"}</span>
+                    <span class="badge ${st.lang.builtin ? "badge-muted" : st.lang.packedBuiltin ? "badge-brand" : "badge-purple"}">${st.lang.builtin ? "内置预设" : st.lang.packedBuiltin ? "打包固化" : "自定义"}</span>
                     <span style="font-size:11.5px;color:var(--text-muted);font-family:var(--font-code);">.${escapeHtml(st.lang.ext)}</span>
                   </div>
                   <div style="font-size:12px;color:var(--text-muted);">
@@ -14660,15 +14990,29 @@ window.EXAM_CUSTOM_LANGS = [];
         renderModal();
         break;
 
-      case "lm-pick-hl":
+      case "lm-pick-hl": {
+        const nameEl = document.getElementById("lm-name");
+        const shortEl = document.getElementById("lm-short");
+        const extEl = document.getElementById("lm-ext");
+        if (nameEl) AppState.langMgrForm.name = nameEl.value;
+        if (shortEl) AppState.langMgrForm.short = shortEl.value;
+        if (extEl) AppState.langMgrForm.ext = extEl.value;
         AppState.langMgrForm.highlighter = target.dataset.val || "plain";
         renderModal();
         break;
+      }
 
-      case "lm-pick-color":
+      case "lm-pick-color": {
+        const nameEl = document.getElementById("lm-name");
+        const shortEl = document.getElementById("lm-short");
+        const extEl = document.getElementById("lm-ext");
+        if (nameEl) AppState.langMgrForm.name = nameEl.value;
+        if (shortEl) AppState.langMgrForm.short = shortEl.value;
+        if (extEl) AppState.langMgrForm.ext = extEl.value;
         AppState.langMgrForm.accent = target.dataset.val || "#0891b2";
         renderModal();
         break;
+      }
 
       case "lm-add-lang": {
         const nameEl = document.getElementById("lm-name");
@@ -14691,14 +15035,20 @@ window.EXAM_CUSTOM_LANGS = [];
       case "lm-del-lang": {
         const lid = target.dataset.langId;
         const meta = C.getLangMeta(lid);
+        const wasCurrent = lid === getCurrentLangId();
         const res = deleteCustomLanguage(lid);
         if (!res.ok) {
           showToast(res.error, "err");
           return;
         }
-        syncValidSelections();
+        if (wasCurrent) {
+          // 删除当前正在使用的语言时，完整切回默认语言状态，防止旧偏好/旧考场会话残留或污染默认语言
+          resetUiStateForCurrentLang({ keepModal: true });
+        } else {
+          syncValidSelections();
+          render(true);
+        }
         showToast(`已删除自定义语言「${meta.name}」及其独立数据`, "ok");
-        render(true);
         break;
       }
 
@@ -14731,13 +15081,7 @@ window.EXAM_CUSTOM_LANGS = [];
           return;
         }
         AppState.backupImportText = "";
-        AppState.modal = null;
-        AppState.prefs = Store.getPrefs();
-        AppState.session = null;
-        AppState.activeRecord = null;
-        AppState.bank.form = makeDefaultBankForm();
-        syncValidSelections();
-        render();
+        resetUiStateForCurrentLang();
         showToast(`备份恢复成功：${res.restoredLangs} 门语言 · ${res.restoredCustomQ} 道自建题 · ${res.restoredHistory} 条历史`, "ok");
         break;
       }
@@ -15436,6 +15780,10 @@ window.EXAM_CUSTOM_LANGS = [];
           renderModal();
           return;
         }
+        if (AppState.bank.editingId && !BANK_MAP.has(AppState.bank.editingId)) {
+          AppState.bank.editingId = null;
+          AppState.bank.form = makeDefaultBankForm();
+        }
         syncValidSelections();
         showToast("已删除该题目", "ok");
         render(true);
@@ -15454,6 +15802,10 @@ window.EXAM_CUSTOM_LANGS = [];
           showToast(res.error, "err");
           renderModal();
           return;
+        }
+        if (AppState.bank.editingId && !BANK_MAP.has(AppState.bank.editingId)) {
+          AppState.bank.editingId = null;
+          AppState.bank.form = makeDefaultBankForm();
         }
         syncValidSelections();
         showToast(`已删除试卷「${target.dataset.paper}」`, "ok");
@@ -15868,15 +16220,42 @@ window.EXAM_CUSTOM_LANGS = [];
   function prepareMarkdownText(raw) {
     let s = String(raw == null ? "" : raw).replace(/\r\n?/g, "\n");
     if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
-    s = s.replace(/^\x60{3}[^\n]*\n/gm, "");
-    s = s.replace(/^\x60{3}[ \t]*$/gm, "");
-    s = s.replace(/^[ \t]*#{1,6}[ \t]+/gm, "");
-    s = s.replace(/^[ \t]*>[ \t]?/gm, "");
-    s = s.replace(/^[ \t]*[-*+][ \t]+(?=[A-DＡ-Ｄ][.．、)）])/gm, "");
-    s = s.replace(/^[ \t]*\*\*([^*\n]+?)\*\*[ \t]*/gm, "$1");
-    s = s.replace(/^[ \t]*__([^_\n]+?)__[ \t]*/gm, "$1");
-    s = s.replace(/\*\*([^*\n]{1,24}?(?:答案|解析|参考代码|完整代码|综合说明|思路解析)[^*\n]{0,8}?)\*\*/g, "$1");
-    return s;
+    const lines = s.split("\n");
+    const out = [];
+    let inFence = false;
+    let fenceChar = "";
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const fenceMatch = line.match(/^[ \t]*(\x60{3,}|~{3,})/);
+      if (fenceMatch) {
+        const ch = fenceMatch[1][0];
+        if (!inFence) {
+          inFence = true;
+          fenceChar = ch;
+        } else if (ch === fenceChar) {
+          inFence = false;
+          fenceChar = "";
+        }
+        continue;
+      }
+      if (inFence) {
+        // 代码围栏内部原样保留，绝不破坏 Python '#' 注释/FOUND/Program 标记、'#' 预处理指令或运算符
+        out.push(line);
+        continue;
+      }
+      let ln = line;
+      // 仅剥离 Markdown 标题，保护裸写的 Python # FOUND / # Program / # End 及 # include 预处理指令
+      if (/^[ \t]*#{1,6}[ \t]+/.test(ln) && !/^[ \t]*#[ \t]*(?:[-*=]*\s*(?:FOUND|Program|End)|include|define|ifdef|ifndef|endif|pragma)\b/i.test(ln)) {
+        ln = ln.replace(/^[ \t]*#{1,6}[ \t]+/, "");
+      }
+      ln = ln.replace(/^[ \t]*>[ \t]?/, "");
+      ln = ln.replace(/^[ \t]*[-*+][ \t]+(?=[A-DＡ-Ｄ][.．、)）])/, "");
+      ln = ln.replace(/^[ \t]*\*\*([^*\n]+?)\*\*[ \t]*/, "$1");
+      ln = ln.replace(/^[ \t]*__([^_\n]+?)__[ \t]*/, "$1");
+      ln = ln.replace(/\*\*([^*\n]{1,24}?(?:答案|解析|参考代码|完整代码|综合说明|思路解析)[^*\n]{0,8}?)\*\*/g, "$1");
+      out.push(ln);
+    }
+    return out.join("\n");
   }
 
   function buildDocImportSummary(parsed) {
